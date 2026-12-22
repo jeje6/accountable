@@ -1,0 +1,70 @@
+import { choose, expect, frenchDate, save, seed, test, toast } from './helpers'
+
+test.beforeAll(() => seed())
+
+test('journaliser sur une affaire, voir sur le contact, modifier, supprimer', async ({ page }) => {
+  await page.goto('/affaires?q=portail+patients')
+  await page.getByRole('link', { name: 'Portail patients' }).click()
+  const entries = page.getByRole('list', { name: 'Historique' }).getByRole('listitem')
+
+  await page.getByRole('button', { name: 'Journaliser une activité' }).click()
+  await expect(page.getByLabel('Date et heure')).toHaveValue(new RegExp(`^${frenchDate()} \\d\\d:\\d\\d$`))
+  await save(page)
+  await expect(page.getByText('La description est obligatoire')).toBeVisible()
+  await choose(page, 'Type', 'Appel')
+  await page.getByLabel('Description').fill('Appel de cadrage')
+  await page.getByLabel('Date de relance').fill(frenchDate(3))
+  await save(page)
+  await toast(page, 'Activité enregistrée')
+  await expect(entries.first()).toContainText('Appel de cadrage')
+  await expect(entries.first()).toContainText(`Relance du ${frenchDate(3)}`)
+  await expect(entries.first()).toContainText('À venir')
+
+  await entries.first().getByRole('link', { name: 'Philippe Aubert' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Philippe Aubert' })).toBeVisible()
+  await expect(entries.first()).toContainText('Appel de cadrage')
+  await expect(entries.first().getByRole('link', { name: 'Portail patients' })).toBeVisible()
+
+  await entries.first().getByRole('checkbox').click()
+  await expect(entries.first()).toContainText('Faite')
+  await entries.first().getByRole('checkbox').click()
+  await expect(entries.first()).toContainText('À venir')
+
+  await entries.first().getByRole('button', { name: /^Modifier/ }).click()
+  await page.getByLabel('Description').fill('Appel de cadrage, une heure')
+  await page.getByLabel('Date et heure').fill('02/01/2020 09:15')
+  await save(page)
+  await expect(entries.last()).toContainText('Appel de cadrage, une heure')
+  await expect(entries.last()).toContainText('02/01/2020 09:15')
+
+  await entries.last().getByRole('button', { name: /^Supprimer/ }).click()
+  const dialog = page.getByRole('alertdialog')
+  await expect(dialog.getByRole('heading')).toHaveText('Supprimer l’activité Appel du 02/01/2020 09:15 ?')
+  await dialog.getByRole('button', { name: 'Supprimer' }).click()
+  await toast(page, 'Activité supprimée')
+  await expect(page.getByText('Appel de cadrage, une heure')).toHaveCount(0)
+})
+
+test('une activité de contact peut être liée à l’une de ses affaires', async ({ page }) => {
+  await page.goto('/contacts?q=julie+delmas')
+  await page.getByRole('link', { name: 'Julie Delmas' }).click()
+  await page.getByRole('button', { name: 'Journaliser une activité' }).click()
+  await page.getByLabel('Description').fill('Point sur les véhicules')
+  await choose(page, 'Affaire liée', 'Suivi de flotte')
+  await save(page)
+  const first = page.getByRole('list', { name: 'Historique' }).getByRole('listitem').first()
+  await expect(first).toContainText('Point sur les véhicules')
+  await first.getByRole('link', { name: 'Suivi de flotte' }).click()
+  await expect(first).toContainText('Point sur les véhicules')
+})
+
+test('les changements d’étape ne se modifient ni ne se suppriment', async ({ page }) => {
+  await page.goto('/affaires?q=assistance+multisite')
+  await page.getByRole('link', { name: 'Assistance multisite' }).click()
+  const entries = page.getByRole('list', { name: 'Historique' }).getByRole('listitem')
+  const change = entries.filter({ hasText: 'Passé de Négociation à Gagné' })
+  await expect(change).toHaveCount(1)
+  await expect(change.getByRole('button')).toHaveCount(0)
+  await expect(change.getByRole('checkbox')).toHaveCount(0)
+  await expect(entries.getByRole('button', { name: /^Modifier/ }).first()).toBeVisible()
+})

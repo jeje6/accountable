@@ -1,0 +1,28 @@
+{
+  "name": "accountable",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "frontend"
+  ],
+  "scripts": {
+    "dev": "concurrently --kill-others --names api,web --prefix-colors green,cyan \"npm:dev:backend\" \"npm:dev:frontend\"",
+    "dev:backend": "uv run --directory backend uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload --reload-dir app --log-level warning",
+    "dev:frontend": "wait-on http-get://127.0.0.1:8000/api/health && npm run dev --workspace frontend",
+    "seed": "uv run --directory backend python -m app.seed",
+    "test": "npm run test:backend && npm run test:frontend && npm run test:e2e",
+    "test:backend": "uv run pytest",
+    "test:frontend": "npm run typecheck --workspace frontend && npm run test --workspace frontend",
+    "test:e2e": "playwright test",
+    "build": "npm run build --workspace frontend"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "concurrently": "^10.1.0",
+    "wait-on": "^9.5.1"
+  }
+}

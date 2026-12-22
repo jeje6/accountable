@@ -1,0 +1,41 @@
+/* Couleurs, typographie et espacements : section 6 de docs/spec.md. */
+:root {
+  --bg: #f0f4f5;
+  --panel: #ffffff;
+  --ink: #073b4c;
+  /* 72 % au lieu de 65 % : contraste AA du petit texte sur --bg. */
+  --ink-muted: rgba(7, 59, 76, 0.72);
+  --ink-faint: rgba(7, 59, 76, 0.13);
+  --tint: rgba(7, 59, 76, 0.06);
+
+  --sea-green: #06d6a0;
+  --sea-green-hover: #05c593;
+  /* Un peu plus foncé que dans la spec (#048A67) : contraste AA avec le blanc. */
+  --sea-green-text: #048563;
+  --marigold: #ffc145;
+  --marigold-text: #a36a00;
+  --coral: #f78c6b;
+  --cerulean: #118ab2;
+  --cerulean-text: #0d6f90;
+  --raspberry: #ef476f;
+  --raspberry-text: #c4244c;
+  --raspberry-tint: #fde8ed;
+  --lost: #9cb1b7;
+
+  --sans: 'Instrument Sans', system-ui, sans-serif;
+  --serif: 'Instrument Serif', Georgia, serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --gap: 16px;
+  --radius: 12px;
+  --shadow: 0 1px 2px rgba(7, 59, 76, 0.06), 0 4px 12px rgba(7, 59, 76, 0.04);
+  --sidebar: 240px;
+}
+
+/* Couleur d'une étape et du texte posé dessus : tableau, entonnoir, graphiques. */
+[data-stage='new'] { --stage: var(--cerulean); --on-stage: #fff; }
+[data-stage='qualified'] { --stage: var(--marigold); --on-stage: var(--ink); }
+[data-stage='proposal'] { --stage: var(--coral); --on-stage: var(--ink); }
+[data-stage='negotiation'] { --stage: var(--sea-green-text); --on-stage: #fff; }
+[data-stage='won'] { --stage: var(--sea-green); --on-stage: var(--ink); }
+[data-stage='lost'] { --stage: var(--lost); --on-stage: var(--ink); }
