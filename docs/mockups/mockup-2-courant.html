@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tableau de bord | Accountable</title><link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ===== Base commune aux trois maquettes ===== */
+:root{--bg:#F0F4F5;--panel:#fff;--ink:#073B4C;--ink-muted:rgba(7,59,76,.72);--sea-green:#06D6A0;--sea-green-text:#048A67;--marigold:#FFC145;--marigold-text:#A36A00;--coral:#F78C6B;--cerulean:#118AB2;--cerulean-text:#0D6F90;--raspberry:#EF476F;--raspberry-text:#C4244C;--tint:rgba(7,59,76,.06);
+--shadow:0 1px 2px rgba(7,59,76,.06),0 4px 12px rgba(7,59,76,.04)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 'Instrument Sans',system-ui,sans-serif}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+h1{font-size:28px;font-weight:600;letter-spacing:-.02em;line-height:1.2}h2{font-size:16px;font-weight:600}h3{font-size:14px;font-weight:600}
+.num{font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums;white-space:nowrap}.unit{font-size:.55em;font-weight:500}
+.serif{font-family:'Instrument Serif',Georgia,serif}.muted,.sub{color:var(--ink-muted)}.sub{font-size:13px}
+a{color:inherit}.lk{color:var(--cerulean-text);text-decoration:none}.lk:hover{text-decoration:underline}
+button{font:inherit;color:inherit;cursor:pointer;border:0}:focus-visible{outline:2px solid var(--cerulean);outline-offset:2px}
+#side{position:fixed;inset:0 auto 0 0;width:240px;padding:28px 16px}.wordmark{font-size:21px;font-weight:700;letter-spacing:-.03em;padding:0 12px 28px}
+nav{display:grid;gap:4px}nav a{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:99px;text-decoration:none;font-weight:500}nav a:hover{background:var(--tint)}nav a[aria-current]{background:var(--sea-green);font-weight:600}
+main{margin-left:240px;padding:28px 32px 40px 8px;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:24px;margin-bottom:24px}.top .r{display:flex;align-items:center;gap:20px}
+.btn{display:inline-flex;gap:8px;align-items:center;background:var(--sea-green);font-weight:600;padding:10px 16px;border-radius:10px;white-space:nowrap}.btn:hover{background:#05c593}
+.panel{background:var(--panel);border-radius:12px;box-shadow:var(--shadow);padding:20px;min-width:0}.panel>h2{margin-bottom:14px}
+.badge-late{display:inline-block;background:var(--raspberry);color:#fff;font-size:12px;font-weight:700;line-height:1;padding:4px 7px;border-radius:6px;word-spacing:.14em;white-space:nowrap}.late{color:var(--raspberry-text);font-weight:600}
+.grid{stroke:rgba(7,59,76,.09)}.ax{font:11px 'JetBrains Mono',monospace;fill:var(--ink-muted)}.dl{font:600 13px 'JetBrains Mono',monospace;fill:var(--ink)}
+.cross{stroke:rgba(7,59,76,.3);opacity:0}.pt{fill:#048A67;stroke:#fff;stroke-width:2;opacity:0}.band{fill:transparent}.hot .cross,.hot .pt{opacity:1}.hot .band{fill:var(--tint)}svg{display:block}
+#tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:#fff;border-radius:8px;padding:8px 11px;font-size:12px}#tip b{display:block;font:600 14px 'JetBrains Mono',monospace}
+.fu,.act{display:flex;gap:12px;align-items:flex-start;padding:8px;margin:0 -8px;border-radius:8px}.fu:hover,.act:hover{background:var(--tint)}.fu-b{flex:1;min-width:0}.fu label{cursor:pointer;font-weight:500}.fu-d{font-size:12px;padding-top:2px}.fu.done label{text-decoration:line-through;color:var(--ink-muted)}
+.fu input{appearance:none;width:18px;height:18px;margin:2px 0 0;border:2px solid rgba(7,59,76,.45);border-radius:5px;flex:none;cursor:pointer;display:grid;place-items:center}.fu input:checked{background:var(--sea-green);border-color:var(--sea-green)}.fu input:checked::after{content:'';width:9px;height:5px;border:solid var(--ink);border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg)}
+.act-i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--tint);flex:none;margin-top:2px}.act-i.stage{background:var(--sea-green)}
+.sb-row{margin-bottom:14px}.sb-h{display:flex;justify-content:space-between;margin-bottom:6px}.sb-h .num{font-weight:600}.sb{display:flex;gap:2px}.sb>div{border-radius:4px;display:flex;align-items:center;padding-left:8px;font-size:12px;font-weight:600;min-width:0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px}
+.add{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:transparent;flex:none}.add:hover{background:rgba(7,59,76,.1)}
+summary{cursor:pointer;font-weight:600;padding:6px 0}
+/* Tableau : hauteur de l'écran, en-tête fixe, défilement dans les colonnes */
+#pipeline{height:100vh;margin:-28px 0 -40px;padding:28px 0 16px;display:flex;flex-direction:column}
+.board{flex:1;min-height:0;overflow-x:auto;overflow-y:hidden;display:grid}.col{display:flex;flex-direction:column;min-height:0;min-width:0}
+.cards{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;scrollbar-width:thin;scrollbar-color:rgba(7,59,76,.2) transparent}
+.card{background:#fff;box-shadow:var(--shadow);cursor:grab;flex:none}.card:hover{box-shadow:0 2px 4px rgba(7,59,76,.1),0 8px 20px rgba(7,59,76,.1)}.drag{opacity:.4}.over{outline:2px dashed var(--cerulean);outline-offset:-2px;border-radius:12px}
+@media (prefers-reduced-motion:no-preference){.card{transition:box-shadow .15s}}
+
+/* ===== Propre à cette maquette ===== */
+.hero{padding:26px 28px 20px;margin-bottom:16px;border-radius:20px}.figs{display:flex;justify-content:space-between;gap:20px;margin-bottom:30px}.figs .v{height:40px;font-size:32px;font-weight:600;letter-spacing:-.06em;line-height:1.25}.figs>div:nth-child(n+2) .v{font-size:24px;line-height:40px}
+.greet{font-size:22px}
+.flowh{display:grid;grid-template-columns:repeat(5,1fr);margin:14px 0 12px}.flowh b{display:block}.flowh .num{font-size:17px;font-weight:600;letter-spacing:-.03em}
+.foot{font-size:13px;color:var(--ink-muted);margin-top:12px}
+.g2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 32px}.g3 h3{font-size:15px;margin-bottom:6px;display:flex;align-items:baseline;gap:8px}.g3 h3 .num{font-size:22px;font-weight:600}
+.wk{margin-bottom:16px}.wk details{margin-top:10px}.wk details ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 32px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:0 40px;grid-auto-flow:column;grid-template-rows:repeat(5,auto)}
+/* pipeline */
+.board{grid-template-columns:repeat(6,minmax(172px,1fr));gap:12px;padding:0 2px 6px;margin:0 -2px}
+.sk{height:84px;display:flex;align-items:flex-end;margin-bottom:10px}.sk>div{width:100%;border-radius:8px;display:flex;align-items:flex-end;overflow:hidden;position:relative}.sk>div i{display:block;width:100%;border-radius:0 0 8px 8px}
+.ch{padding:0 4px 12px}.ch .t{display:flex;align-items:center;justify-content:space-between}.ch .num{font-size:17px;font-weight:600;letter-spacing:-.04em}.ch .sub .num{font-size:12px;font-weight:500;letter-spacing:-.02em;color:var(--ink)}
+.cards{gap:8px;padding:2px 2px 12px}.card{border-radius:12px;padding:12px}.card .a{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}.card .a b{font-size:15px;font-weight:600;letter-spacing:-.04em}.card h3{line-height:1.3}.card .ft{font-size:12px;margin-top:8px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.sum{display:flex;gap:32px;align-items:baseline}.sum b{font-size:24px;letter-spacing:-.05em;margin-left:8px;font-weight:600}.key{font-size:13px;display:flex;gap:16px;color:var(--ink-muted)}.key i{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--ink);margin-right:6px}.key span:first-child i{opacity:.28}.bar2{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+</style></head>
+<body><aside id="side"></aside><main><div id="dashboard"></div><div id="pipeline" hidden></div></main><div id="tip" hidden></div>
+<script>
+/* ---------- Données d'exemple (spec, section 7) ; tous les chiffres sont calculés à partir d'elles ---------- */
+const TODAY = '2026-12-22';
+const STAGES = [
+  {id:'new', label:'Nouveau', prob:10, color:'#118AB2', on:'#fff'},
+  {id:'qualified', label:'Qualifié', prob:25, color:'#FFC145', on:'#073B4C'},
+  {id:'proposal', label:'Proposition', prob:50, color:'#F78C6B', on:'#073B4C'},
+  {id:'negotiation', label:'Négociation', prob:75, color:'#048A67', on:'#fff'},
+  {id:'won', label:'Gagné', prob:100, color:'#06D6A0', on:'#073B4C'},
+  {id:'lost', label:'Perdu', prob:0, color:'#9CB1B7', on:'#073B4C'}];
+const OPEN = ['new','qualified','proposal','negotiation'];
+const DEALS = [
+  ['new','Étiquetage des produits','Laiterie du Vercors',14200,'2026-12-12'],
+  ['new','Portail patients','Clinique des Tilleuls',64000,'2027-03-26'],
+  ['new','Formation des équipes','Cabinet Morvan',6800,'2027-01-29'],
+  ['new','Suivi de flotte','Transports Delmas',27500,'2027-02-28'],
+  ['new','Audit des ateliers','Métallerie Garnier',18000,'2027-02-15'],
+  ['new','Extension du contrat cloud','Nuage Logiciel',22000,'2027-04-10'],
+  ['qualified','Planification de chantier','Bâti Rhône',72500,'2027-02-19'],
+  ['qualified','Contrat d’assistance','Cabinet Morvan',9600,'2026-12-18',40],
+  ['qualified','Gestion des stocks','Maison Castel',48000,'2027-01-31'],
+  ['qualified','Application chauffeurs','Transports Delmas',19400,'2027-01-15'],
+  ['qualified','Dossiers partagés','Laboratoires Sévigné',38900,'2027-03-05'],
+  ['qualified','Traçabilité des lots','Laiterie du Vercors',33000,'2027-02-24'],
+  ['proposal','Refonte du site marchand','Maison Castel',56000,'2027-01-22'],
+  ['proposal','Maintenance des lignes','Métallerie Garnier',41500,'2026-12-15'],
+  ['proposal','Gestion des devis','Bâti Rhône',24800,'2027-01-08'],
+  ['proposal','Paie et plannings','Clinique des Tilleuls',35000,'2027-01-29'],
+  ['proposal','Migration des données','Assurial Conseil',17250,'2027-01-14'],
+  ['negotiation','Équipement du site de Lyon','Métallerie Garnier',120000,'2027-01-15'],
+  ['negotiation','Plateforme de commandes','Épicerie Lambert',68000,'2026-12-09'],
+  ['negotiation','Licences annuelles','Nuage Logiciel',45000,'2026-12-30'],
+  ['negotiation','Suivi des livraisons','Fret Atlantique',29900,'2027-01-08',90],
+  ['won','Assistance multisite','Épicerie Lambert',38500,'2026-12-17'],
+  ['won','Tableaux de gestion','Assurial Conseil',47000,'2026-12-04'],
+  ['won','Gestion des tournées','Fret Atlantique',31400,'2026-11-19'],
+  ['won','Contrôle qualité','Laiterie du Vercors',52000,'2026-10-27'],
+  ['won','Accès des intervenants','Bâti Rhône',21600,'2026-10-08'],
+  ['won','Suivi des analyses','Laboratoires Sévigné',36800,'2026-09-16'],
+  ['won','Prise de rendez-vous','Clinique des Tilleuls',42000,'2026-06-23'],
+  ['won','Catalogue en ligne','Maison Castel',19000,'2026-05-12'],
+  ['won','Gestion des outillages','Métallerie Garnier',28500,'2026-03-18'],
+  ['won','Diagnostic initial','Cabinet Morvan',12000,'2026-01-21'],
+  ['lost','Pointage mobile','Bâti Rhône',26000,'2026-11-05'],
+  ['lost','Refonte de l’intranet','Assurial Conseil',58000,'2026-09-30'],
+  ['lost','Archivage numérique','Cabinet Morvan',8400,'2026-07-10'],
+  ['lost','Bornes d’accueil','Clinique des Tilleuls',31000,'2026-04-22'],
+].map(([stage,name,org,value,close,prob],i)=>({id:i,stage,name,org,value,close,prob:prob??STAGES.find(s=>s.id===stage).prob}));
+const FOLLOW = [
+  ['2026-12-08','call','Rappeler pour la signature','Léa Lambert','Plateforme de commandes'],
+  ['2026-12-11','email','Envoyer la fiche technique','Hugo Ferrand','Étiquetage des produits'],
+  ['2026-12-14','call','Confirmer le budget de maintenance','Paul Garnier','Maintenance des lignes'],
+  ['2026-12-16','note','Préparer la démonstration','Inès Castel','Gestion des stocks'],
+  ['2026-12-18','email','Relancer sur le contrat','Anne Morvan','Contrat d’assistance'],
+  ['2026-12-21','call','Prendre des nouvelles du projet','Samir Haddad',''],
+  ['2026-12-22','call','Valider les conditions de paiement','Paul Garnier','Équipement du site de Lyon'],
+  ['2026-12-22','email','Envoyer le devis corrigé','Claire Dumas','Gestion des devis'],
+  ['2026-12-23','call','Faire le point avec les achats','Marc Tessier','Licences annuelles'],
+  ['2026-12-23','email','Transmettre les références clients','Nora Benali','Paie et plannings'],
+  ['2026-12-24','note','Relire la proposition','Inès Castel','Refonte du site marchand'],
+  ['2026-12-28','call','Fixer la date de livraison','Yann Le Goff','Suivi des livraisons'],
+  ['2026-12-28','email','Demander le nombre de véhicules','Julie Delmas','Suivi de flotte'],
+  ['2026-12-29','call','Présenter l’offre au directeur','Marc Tessier','Licences annuelles'],
+  ['2027-01-05','call','Organiser une visite de chantier','Claire Dumas','Planification de chantier'],
+  ['2027-01-07','email','Envoyer le calendrier de formation','Anne Morvan','Formation des équipes'],
+  ['2027-01-12','note','Vérifier les besoins du laboratoire','Omar Sévigné','Dossiers partagés'],
+].map(([date,type,text,who,deal],i)=>({id:i,date,type,text,who,deal,done:false}));
+const ACTIVITY = [
+  ['22/12/2026 09:40','call','Appel avec le service achats, réponse attendue demain','Marc Tessier','Licences annuelles'],
+  ['21/12/2026 16:15','stage','Passé de Proposition à Négociation','Paul Garnier','Équipement du site de Lyon'],
+  ['21/12/2026 11:05','email','Proposition envoyée avec deux options de prix','Inès Castel','Refonte du site marchand'],
+  ['18/12/2026 17:30','note','Le client souhaite démarrer avant fin janvier','Yann Le Goff','Suivi des livraisons'],
+  ['18/12/2026 10:20','stage','Passé de Qualifié à Proposition','Claire Dumas','Gestion des devis'],
+  ['17/12/2026 15:45','stage','Passé de Négociation à Gagné','Léa Lambert','Assistance multisite'],
+  ['17/12/2026 14:00','call','Accord donné par téléphone','Léa Lambert','Assistance multisite'],
+  ['16/12/2026 11:30','email','Demande de précisions sur les modules','Nora Benali','Paie et plannings'],
+  ['15/12/2026 16:50','stage','Passé de Nouveau à Qualifié','Omar Sévigné','Dossiers partagés'],
+  ['15/12/2026 09:15','note','Premier échange, besoin confirmé','Julie Delmas','Suivi de flotte'],
+].map(([when,type,text,who,deal])=>({when,type,text,who,deal}));
+
+/* ---------- Formats français ---------- */
+const NB='\u00a0';
+const eur0=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0});
+const usd=(v)=>eur0.format(v)+NB+'$US';
+const usdK=(v)=>new Intl.NumberFormat('fr-FR',{maximumFractionDigits:v<1e5?1:0}).format(v/1000)+NB+'k$US';
+const big=(v)=>`<span class="num">${eur0.format(v)}<span class="unit">${NB}$US</span></span>`;
+const pct=(v)=>Math.round(v)+NB+'%';
+const dfr=(iso)=>iso.split('-').reverse().join('/');
+const pl=(n,s,p)=>n+NB+(n>1?(p||s+'s'):s);
+const isLate=(d)=>OPEN.includes(d.stage)&&d.close<TODAY;
+const sum=(a,f)=>a.reduce((t,x)=>t+f(x),0);
+const stageOf=(id)=>STAGES.find(s=>s.id===id);
+const totals=(list)=>({n:list.length,value:sum(list,d=>d.value),exp:sum(list,d=>d.value*d.prob/100)});
+const MONTHS=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+
+/* ---------- Règles du tableau de bord ---------- */
+function stats(){
+  const open=DEALS.filter(d=>OPEN.includes(d.stage)), o=totals(open), late=DEALS.filter(isLate);
+  const months=MONTHS.map((m,i)=>{const k='2026-'+String(i+1).padStart(2,'0');
+    const w=DEALS.filter(d=>d.stage==='won'&&d.close.startsWith(k));
+    return {label:m+' 26',short:m,count:w.length,value:sum(w,d=>d.value)}});
+  const order=[...OPEN,'won'];
+  const funnel=order.map((id,i)=>{const l=DEALS.filter(d=>order.indexOf(d.stage)>=i);return {...stageOf(id),n:l.length,value:sum(l,d=>d.value)}});
+  const byStage=OPEN.map(id=>({...stageOf(id),...totals(DEALS.filter(d=>d.stage===id))}));
+  const plus7='2026-12-29';
+  const groups=[['En retard',f=>f.date<TODAY],['Aujourd’hui',f=>f.date===TODAY],['Cette semaine',f=>f.date>TODAY&&f.date<=plus7],['Plus tard',f=>f.date>plus7]]
+    .map(([label,t])=>({label,items:FOLLOW.filter(t)}));
+  const overdue=FOLLOW.filter(f=>f.date<TODAY&&!f.done);
+  return {open:o,late,lateValue:sum(late,d=>d.value),months,funnel,byStage,groups,overdue,now:months[11]};
+}
+const FUNNEL_NOTE='Valeur des affaires arrivées à cette étape ou plus loin, affaires gagnées comprises. Les affaires perdues ne sont pas comptées.';
+
+/* ---------- Icônes (tracés Lucide) ---------- */
+const P={
+  dash:'<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>',
+  org:'<path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4M10 10h4M10 14h4M10 18h4"/>',
+  people:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  deal:'<path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/>',
+  pipe:'<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M8 7v7M12 7v4M16 7v9"/>',
+  call:'<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',
+  email:'<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
+  note:'<path d="M16 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8Z"/><path d="M15 3v4a2 2 0 0 0 2 2h4"/>',
+  stage:'<path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/>',
+  plus:'<path d="M5 12h14M12 5v14"/>'};
+const TYPE={call:'Appel',email:'E-mail',note:'Note',stage:'Changement d’étape'};
+const icon=(n,s=18)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
+
+/* ---------- Morceaux communs ---------- */
+const badge='<span class="badge-late">En retard</span>';
+const linkTo=(x)=>`<a href="#" class="lk">${x.who}</a>${x.deal?`, <a href="#" class="lk">${x.deal}</a>`:''}`;
+const followRow=(f)=>`<li class="fu ${f.done?'done':''}"><input type="checkbox" id="fu${f.id}" data-fu="${f.id}" ${f.done?'checked':''} aria-label="Marquer comme fait : ${f.text}">
+  <div class="fu-b"><label for="fu${f.id}">${f.text}</label><div class="sub">${linkTo(f)}</div></div>
+  <span class="num fu-d ${f.date<TODAY&&!f.done?'late':''}">${dfr(f.date)}</span></li>`;
+const left=(g)=>g.items.filter(f=>!f.done).length;
+const activityRow=(a)=>`<li class="act"><span class="act-i ${a.type}" title="${TYPE[a.type]}">${icon(a.type,15)}</span>
+  <div class="fu-b"><div>${a.text}</div><div class="sub">${linkTo(a)}</div></div><span class="num fu-d">${a.when}</span></li>`;
+
+const tip=()=>document.getElementById('tip');
+document.addEventListener('pointermove',e=>{const t=e.target.closest?.('[data-tip]');const el=tip();if(!el)return;
+  document.querySelectorAll('.hot').forEach(x=>x.classList.remove('hot'));
+  if(!t){el.hidden=true;return} t.classList.add('hot');el.innerHTML=t.dataset.tip;el.hidden=false;
+  el.style.left=Math.min(e.clientX+14,innerWidth-el.offsetWidth-12)+'px';el.style.top=Math.max(8,e.clientY-el.offsetHeight-12)+'px'});
+
+/* ---------- Graphiques ---------- */
+/* « déc. 26 » sur l'axe ; un mois sur deux ou trois quand la place manque */
+const axisLabel=(m,i,bw)=>(11-i)%Math.ceil(60/bw)?'':m.label;
+function lineChart(el,months,{h=240}={}){
+  const W=el.clientWidth,l=70,r=20,t=26,b=28,max=Math.max(4e4,Math.ceil((Math.max(...months.map(m=>m.value))+1)/2e4)*2e4),iw=W-l-r,ih=h-t-b;
+  const x=i=>l+iw*(i+.5)/12,y=v=>t+ih*(1-v/max),bw=iw/12;
+  const pts=months.map((m,i)=>[x(i),y(m.value)]);
+  const path='M'+pts.map(p=>p.map(n=>n.toFixed(1)).join(',')).join('L');
+  let g='';for(let v=0;v<=max;v+=20000)g+=`<line x1="${l}" x2="${W-r}" y1="${y(v)}" y2="${y(v)}" class="grid"/><text x="${l-10}" y="${y(v)+4}" text-anchor="end" class="ax">${v?v/1000+NB+'k$US':'0'+NB+'$US'}</text>`;
+  const L=pts[11];
+  el.innerHTML=`<svg width="${W}" height="${h}" role="img" aria-label="Revenu gagné par mois : ${months.map(m=>m.label+' '+usd(m.value)).join(', ')}">
+   <defs><linearGradient id="lg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#06D6A0" stop-opacity=".26"/><stop offset="1" stop-color="#06D6A0" stop-opacity="0"/></linearGradient></defs>
+   ${g}<path d="${path}L${x(11)},${y(0)}L${x(0)},${y(0)}Z" fill="url(#lg)"/><path d="${path}" fill="none" stroke="#048A67" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+   <circle cx="${L[0]}" cy="${L[1]}" r="6" fill="#048A67" stroke="#fff" stroke-width="2.5"/>
+   <text x="${Math.min(L[0]+16,W-4)}" y="${L[1]-13}" text-anchor="end" class="dl">${usd(months[11].value)}</text>
+   ${months.map((m,i)=>`<text x="${x(i)}" y="${h-7}" text-anchor="middle" class="ax">${axisLabel(m,i,bw)}</text>
+   <g class="hit" data-tip="${m.label}<b>${usd(m.value)}</b>"><rect x="${x(i)-bw/2}" y="${t}" width="${bw}" height="${ih}" fill="transparent"/><line x1="${x(i)}" x2="${x(i)}" y1="${t}" y2="${y(0)}" class="cross"/><circle cx="${x(i)}" cy="${y(m.value)}" r="5" class="pt"/></g>`).join('')}</svg>`;
+}
+/* unit=true : un bloc par affaire gagnée */
+function barChart(el,months,{h=240,unit=false,color='#06D6A0'}={}){
+  const W=el.clientWidth,l=24,r=20,t=26,b=28,max=Math.max(2,...months.map(m=>m.count)),iw=W-l-r,ih=h-t-b,bw=iw/12,w=Math.min(unit?34:24,bw-6);
+  const x=i=>l+bw*(i+.5),y=v=>t+ih*(1-v/max);let g='';
+  for(let v=0;v<=max;v++)g+=`<line x1="${l}" x2="${W-r}" y1="${y(v)}" y2="${y(v)}" class="grid"/><text x="${l-8}" y="${y(v)+4}" text-anchor="end" class="ax">${v}</text>`;
+  const bar=(i,n)=>{if(!n)return'';const X=x(i)-w/2;
+    if(unit)return Array.from({length:n},(_,k)=>`<rect x="${X}" y="${y(k+1)+1}" width="${w}" height="${ih/max-3}" rx="5" fill="${color}"/>`).join('');
+    return `<path d="M${X},${y(0)}V${y(n)+4}q0,-4 4,-4H${X+w-4}q4,0 4,4V${y(0)}Z" fill="${color}"/>`};
+  el.innerHTML=`<svg width="${W}" height="${h}" role="img" aria-label="Affaires gagnées par mois : ${months.map(m=>m.label+' '+m.count).join(', ')}">${g}
+   ${months.map((m,i)=>`<g class="hit" data-tip="${m.label}<b>${pl(m.count,'affaire gagnée','affaires gagnées')}</b>"><rect x="${x(i)-bw/2}" y="${t}" width="${bw}" height="${ih}" class="band"/>${bar(i,m.count)}</g>
+   <text x="${x(i)}" y="${h-7}" text-anchor="middle" class="ax">${axisLabel(m,i,bw)}</text>`).join('')}</svg>`;
+}
+function stageBars(s,{h=28}={}){
+  const row=(name,total,key)=>`<div class="sb-row"><div class="sb-h"><span>${name}</span><span class="num">${usd(total)}</span></div>
+   <div class="sb" style="height:${h}px;width:${100*total/s.open.value}%">${s.byStage.map(b=>`<div style="flex:${b[key]} 0 0;background:${b.color};color:${b.on}" data-tip="${b.label}<b>${usd(b[key])}</b>"><span class="num">${100*b[key]/s.open.value>11?usdK(b[key]):''}</span></div>`).join('')}</div></div>`;
+  return row('Valeur ouverte',s.open.value,'value')+row('Revenu attendu',s.open.exp,'exp')+
+   `<div class="legend">${s.byStage.map(b=>`<span><i style="background:${b.color}"></i>${b.label}</span>`).join('')}</div>`;
+}
+
+/* ---------- Coque, navigation, glisser-déposer ---------- */
+function shell(){
+  const nav=[['dash','Tableau de bord','#dashboard'],['org','Organisations'],['people','Contacts'],['deal','Affaires'],['pipe','Pipeline','#pipeline']];
+  document.getElementById('side').innerHTML=`<div class="wordmark">Accountable</div><nav aria-label="Sections">${nav.map(([i,l,h])=>`<a href="${h||'#'}" ${h?`data-v="${h.slice(1)}"`:'data-off'}>${icon(i)}${l}</a>`).join('')}</nav>`;
+}
+document.addEventListener('click',e=>{const a=e.target.closest('a');if(a&&(a.getAttribute('href')==='#'))e.preventDefault()});
+function route(){const v=location.hash==='#pipeline'?'pipeline':'dashboard';
+  document.body.dataset.view=v;document.querySelectorAll('[data-v]').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  document.title=(v==='pipeline'?'Pipeline':'Tableau de bord')+' | Accountable';
+  document.getElementById('dashboard').hidden=v!=='dashboard';document.getElementById('pipeline').hidden=v!=='pipeline';
+  scrollTo(0,0);v==='pipeline'?renderPipeline():renderDashboard()}
+document.addEventListener('change',e=>{const i=e.target.dataset?.fu;if(i===undefined)return;FOLLOW[i].done=e.target.checked;
+  const open=document.querySelector('details')?.open;renderDashboard();if(open)document.querySelector('details').open=true;document.getElementById('fu'+i)?.focus()});
+let dragId=null;
+document.addEventListener('dragstart',e=>{const c=e.target.closest?.('[data-deal]');if(!c)return;dragId=+c.dataset.deal;e.dataTransfer.setData('text/plain',dragId);e.dataTransfer.effectAllowed='move';c.classList.add('drag')});
+document.addEventListener('dragend',()=>{dragId=null;document.querySelectorAll('.drag,.over').forEach(x=>x.classList.remove('drag','over'))});
+document.addEventListener('dragover',e=>{const c=e.target.closest?.('[data-stage]');if(!c||dragId===null)return;e.preventDefault();document.querySelectorAll('.over').forEach(x=>x!==c&&x.classList.remove('over'));c.classList.add('over')});
+document.addEventListener('drop',e=>{const c=e.target.closest?.('[data-stage]');if(!c||dragId===null)return;e.preventDefault();
+  const before=[...c.querySelectorAll('[data-deal]')].find(k=>+k.dataset.deal!==dragId&&e.clientY<k.getBoundingClientRect().top+k.offsetHeight/2);
+  const d=DEALS.splice(DEALS.findIndex(x=>x.id===dragId),1)[0];
+  if(d.stage!==c.dataset.stage){d.stage=c.dataset.stage;d.prob=stageOf(d.stage).prob}
+  const at=before?DEALS.findIndex(x=>x.id===+before.dataset.deal):-1;at<0?DEALS.push(d):DEALS.splice(at,0,d);
+  const sc=document.querySelector('.board').scrollLeft;renderPipeline();document.querySelector('.board').scrollLeft=sc});
+const inStage=(id)=>DEALS.filter(d=>d.stage===id);
+const addBtn=(s)=>`<button class="add" aria-label="Nouvelle affaire à l’étape ${s.label}" title="Nouvelle affaire">${icon('plus',16)}</button>`;
+const newDeal=`<button class="btn">${icon('plus',16)}Nouvelle affaire</button>`;
+addEventListener('DOMContentLoaded',()=>{shell();route();document.fonts?.ready.then(route)});
+addEventListener('hashchange',route);
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(route,120)});
+
+/* ===== Écrans de cette maquette ===== */
+function flow(el,f){
+  const W=el.clientWidth,H=230,w=W/5,hs=f.map(x=>Math.max(10,H*x.value/f[0].value)),c=H/2;
+  el.innerHTML=`<svg width="${W}" height="${H}" role="img" aria-label="Entonnoir des ventes : ${f.map(x=>x.label+' '+usd(x.value)).join(', ')}">${f.map((s,i)=>{
+    const a=hs[i]/2,b=(hs[i+1]??hs[i])/2,x0=i*w+(i?1.5:0),x1=(i+1)*w-(i<4?1.5:0),k=x0+w*.42,m=(k+x1)/2;
+    const rl=i?0:12,rr=i===4?12:0;
+    return `<path class="seg" fill="${s.color}" data-tip="${s.label}<b>${usd(s.value)}</b>${pl(s.n,'affaire')}" d="M${x0+rl},${c-a}H${k}C${m},${c-a} ${m},${c-b} ${x1-rr},${c-b}${rr?`q${rr},0 ${rr},${rr}V${c+b-rr}q0,${rr} ${-rr},${rr}`:`V${c+b}`}C${m},${c+b} ${m},${c+a} ${k},${c+a}H${x0+rl}${rl?`q${-rl},0 ${-rl},${-rl}V${c-a+rl}q0,${-rl} ${rl},${-rl}`:''}Z"/>
+    ${i?`<text x="${x0+16}" y="${c+5}" style="font:600 14px 'JetBrains Mono',monospace" fill="${s.on}">${pct(100*s.value/f[0].value)}</text>`:`<text x="16" y="${c+5}" style="font:600 14px 'JetBrains Mono',monospace" fill="${s.on}">100${NB}%</text>`}`}).join('')}</svg>`;
+}
+function renderDashboard(){
+  const s=stats(),k=(l,v,n)=>`<div><div>${l}</div><div class="v">${v}</div><div class="sub">${n}</div></div>`;
+  document.getElementById('dashboard').innerHTML=`<header class="top"><div><h1>Tableau de bord</h1><p class="serif greet">Bonjour, voici vos ventes</p></div><div class="r"><span class="num">${dfr(TODAY)}</span>${newDeal}</div></header>
+  <section class="panel hero"><div class="figs">${k('Pipeline ouvert',big(s.open.value),pl(s.open.n,'affaire ouverte','affaires ouvertes'))}${k('Revenu attendu',big(s.open.exp),`<span class="num">${pct(100*s.open.exp/s.open.value)}</span> du pipeline`)}${k('Gagné ce mois',big(s.now.value),pl(s.now.count,'affaire gagnée','affaires gagnées'))}
+   ${k('Affaires en retard',`<span class="num late">${s.late.length}</span>`,`<span class="num">${usd(s.lateValue)}</span> en jeu`)}${k('Relances en retard',`<span class="num ${s.overdue.length?'late':''}">${s.overdue.length}</span>`,s.overdue.length?`Depuis le <span class="num">${dfr(s.overdue[0].date)}</span>`:'Aucune')}</div>
+   <h2>Entonnoir des ventes</h2><div class="flowh">${s.funnel.map(f=>`<div><b>${f.label}</b><span class="num">${usd(f.value)}</span><div class="sub">${pl(f.n,'affaire')}</div></div>`).join('')}</div><div id="flow"></div><p class="foot">${FUNNEL_NOTE}</p></section>
+  <div class="g2"><section class="panel"><h2>Revenu gagné, 12 derniers mois</h2><div id="line"></div></section><section class="panel"><h2>Affaires gagnées, 12 derniers mois</h2><div id="bars"></div></section></div>
+  <section class="panel wk"><h2>Relances à faire</h2><div class="g3">${s.groups.slice(0,3).map((g,i)=>`<div><h3><span class="num ${i||!left(g)?'':'late'}">${left(g)}</span>${g.label}</h3><ul>${g.items.map(followRow).join('')}</ul></div>`).join('')}</div><details><summary>Plus tard (${left(s.groups[3])})</summary><ul>${s.groups[3].items.map(followRow).join('')}</ul></details></section>
+  <section class="panel wk"><h2>Pipeline par étape</h2>${stageBars(s)}</section><section class="panel"><h2>Activité récente</h2><ul class="acts">${ACTIVITY.map(activityRow).join('')}</ul></section>`;
+  flow(document.getElementById('flow'),s.funnel);lineChart(document.getElementById('line'),s.months);barChart(document.getElementById('bars'),s.months,{unit:true});
+}
+function renderPipeline(){
+  const o=stats().open,max=Math.max(...STAGES.map(s=>totals(inStage(s.id)).value));
+  document.getElementById('pipeline').innerHTML=`<header class="top" style="margin-bottom:14px"><h1>Pipeline</h1>${newDeal}</header>
+  <div class="bar2"><div class="sum"><span>Valeur ouverte<b class="num">${usd(o.value)}</b></span><span>Revenu attendu<b class="num">${usd(o.exp)}</b></span></div><div class="key"><span><i></i>Valeur totale</span><span><i></i>Part attendue</span></div></div>
+  <div class="board">${STAGES.map(s=>{const l=inStage(s.id),t=totals(l);return `<section class="col" data-stage="${s.id}"><div class="sk"><div style="height:${Math.max(4,100*t.value/max)}%;background:${s.color}47" data-tip="${s.label}<b>${usd(t.value)}</b>dont ${usd(t.exp)} attendus"><i style="height:${t.value?100*t.exp/t.value:0}%;background:${s.color}"></i></div></div>
+   <div class="ch"><div class="t"><h2>${s.label}</h2>${addBtn(s)}</div><div class="num">${usd(t.value)}</div><div class="sub">Attendu <span class="num">${usd(t.exp)}</span></div><div class="sub">${pl(t.n,'affaire')}</div></div>
+   <div class="cards">${l.map(d=>`<article class="card" draggable="true" data-deal="${d.id}"><div class="a num"><b>${usd(d.value)}</b><span class="muted">${pct(d.prob)}</span></div><h3>${d.name}</h3><div class="sub">${d.org}</div><div class="ft"><span class="num ${isLate(d)?'late':'muted'}">${dfr(d.close)}</span>${isLate(d)?badge:''}</div></article>`).join('')}</div></section>`}).join('')}</div>`;
+}
+</script></body></html>
