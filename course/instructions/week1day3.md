@@ -10,7 +10,7 @@ You share today's documents in a pull request at the end of the day, and that ne
 2. Add your fork as a second remote, with your GitHub username in place of `<username>`:
 
 ```
-git remote add fork https://github.com/<username>/accountable.git
+
 ```
 
 Your coding agent can explain each step.
