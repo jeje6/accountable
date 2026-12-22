@@ -118,7 +118,7 @@ td a.name:hover { text-decoration: underline; }
 .overlay { position: fixed; inset: 0; background: rgba(7, 59, 76, 0.18); z-index: 20; }
 .overlay.strong { background: rgba(7, 59, 76, 0.42); z-index: 40; }
 .sheet {
-  position: fixed; inset: 0 0 0 auto; width: 480px; background: var(--panel); z-index: 21;
+  position: fixed; inset: 0 0 0 auto; width: min(480px, 100%); background: var(--panel); z-index: 21;
   box-shadow: -8px 0 40px rgba(7, 59, 76, 0.18); display: flex; flex-direction: column;
 }
 .sheet header { display: flex; justify-content: space-between; align-items: center; padding: 24px 24px 12px; }
@@ -128,7 +128,7 @@ td a.name:hover { text-decoration: underline; }
 .sheet footer { display: flex; justify-content: flex-end; gap: 12px; padding: 16px 24px 24px; }
 .dialog {
   position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 41;
-  width: 460px; background: var(--panel); border-radius: 16px; padding: 24px;
+  width: min(460px, calc(100vw - 32px)); background: var(--panel); border-radius: 16px; padding: 24px;
   box-shadow: 0 20px 60px rgba(7, 59, 76, 0.28);
 }
 .dialog h2 { font-size: 18px; margin-bottom: 8px; overflow-wrap: anywhere; }
@@ -191,7 +191,7 @@ textarea.input { height: auto; min-height: 96px; resize: vertical; }
 
 /* Fiches */
 .record { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: var(--gap); align-items: start; }
-.stack { display: grid; gap: var(--gap); min-width: 0; }
+.stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap); min-width: 0; }
 .details { display: grid; gap: 14px; }
 .details dt { font-size: 13px; color: var(--ink-muted); }
 .details dd { overflow-wrap: anywhere; font-weight: 500; }
@@ -201,12 +201,93 @@ textarea.input { height: auto; min-height: 96px; resize: vertical; }
 /* Historique et activité récente */
 .act-icon { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--tint); flex: none; }
 .act-icon.stage_change { background: var(--sea-green); }
-.timeline { display: grid; gap: 4px; }
+.timeline { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
 .entry { display: flex; gap: 12px; align-items: flex-start; padding: 10px 8px; margin: 0 -8px; border-radius: 8px; }
 .entry:hover { background: var(--tint); }
 .entry .body { flex: 1; min-width: 0; }
 .entry .text { white-space: pre-wrap; overflow-wrap: anywhere; font-weight: 500; }
 .entry .meta { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 13px; color: var(--ink-muted); }
-.entry .follow { display: inline-flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 13px; cursor: pointer; }
+.entry .follow { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 6px; font-size: 13px; cursor: pointer; }
 .entry .when { font-size: 12px; padding-top: 2px; }
 .entry .row-actions { width: 66px; margin-top: -5px; }
+
+/* Petits écrans : 1 279 px, menu en bande d'icônes ; 1 139 px, tableaux en cartes ;
+   1 023 px, fiches sur une colonne ; 767 px, téléphone. */
+@media (max-width: 1279px) {
+  :root { --sidebar: 88px; }
+  .sidebar { padding: 28px 8px; overflow-y: auto; }
+  .wordmark { font-size: 13px; padding: 0 0 20px; text-align: center; }
+  .sidebar nav a { flex-direction: column; gap: 4px; padding: 10px 4px; border-radius: 14px; font-size: 11px; line-height: 1.2; text-align: center; }
+  .main { padding-right: 24px; padding-left: 16px; }
+}
+
+@media (max-width: 1139px) {
+  .table-wrap { margin: 0; overflow: visible; }
+  table, thead, tbody { display: block; }
+  tbody { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(270px, 100%), 1fr)); gap: 12px; }
+  tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; padding: 12px; background: var(--bg); border-radius: 10px; }
+  tbody tr:hover { background: var(--ink-faint); }
+  tbody tr:hover td { background: none; }
+  td { display: flex; justify-content: space-between; align-items: center; gap: 12px; grid-column: 1 / -1; height: auto; min-height: 28px; padding: 3px 0; text-align: right; }
+  td::before { content: attr(data-label); flex: none; font-size: 13px; color: var(--ink-muted); }
+  td:first-child { grid-column: 1; justify-content: flex-start; text-align: left; font-size: 15px; white-space: normal; overflow-wrap: anywhere; }
+  td:first-child::before, td.actions-cell::before { content: none; }
+  td.actions-cell { grid-area: 1 / 2; }
+  td.blank { display: none; }
+
+  /* Les en-têtes deviennent une rangée de boutons de tri. */
+  thead { display: none; }
+  .sortable thead { display: block; margin-bottom: 12px; }
+  .sortable thead tr { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .sortable thead tr::before { content: 'Trier par'; flex: none; margin-right: 4px; font-size: 13px; color: var(--ink-muted); }
+  .sortable th { width: auto !important; padding: 0; overflow: visible; }
+  .sortable th button { padding: 6px 10px; background: var(--bg); border-radius: 8px; flex-direction: row; }
+  .sortable th[aria-sort] button { background: var(--tint); }
+  .sortable th.actions-cell { display: none; }
+}
+
+@media (max-width: 1023px) {
+  .record { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 767px) {
+  :root { --sidebar: 0px; --tabs: calc(60px + env(safe-area-inset-bottom)); }
+  h1 { font-size: 24px; }
+  .sidebar { position: static; width: auto; padding: 16px 16px 0; overflow: visible; }
+  .wordmark { font-size: 18px; padding: 0; text-align: left; }
+  .sidebar nav {
+    position: fixed; inset: auto 0 0; z-index: 10; height: var(--tabs); padding: 5px 4px calc(5px + env(safe-area-inset-bottom));
+    grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; background: var(--panel); box-shadow: 0 -4px 16px rgba(7, 59, 76, 0.1);
+  }
+  .sidebar nav a { justify-content: center; padding: 4px 0; font-size: 10.5px; letter-spacing: -0.01em; }
+  .sidebar nav .rest { display: none; }
+  .main { padding: 12px 16px calc(var(--tabs) + 24px); }
+
+  .page-header { flex-wrap: wrap; gap: 12px; min-height: 0; margin-bottom: 16px; }
+  .page-header .actions { flex-wrap: wrap; }
+  .panel { padding: 16px; }
+  .search { width: 100%; }
+  .segments { max-width: 100%; overflow-x: auto; }
+  .sortable thead tr { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px; padding: 2px 16px; }
+  .sortable th { flex: none; }
+  .segments button { white-space: nowrap; }
+
+  .entry { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 2px 12px; }
+  .entry .body { grid-area: 1 / 2; }
+  .entry .row-actions { grid-area: 1 / 3; width: auto; }
+  .entry .when { grid-area: 2 / 2 / auto / 4; }
+
+  /* Sous 16 px, l'iPhone agrandit la page dès qu'on touche un champ. */
+  .input { font-size: 16px; }
+  .sheet header { padding: 16px 16px 8px; }
+  .sheet .fields { padding: 8px 16px 16px; }
+  .sheet footer { padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); }
+  .sheet footer .btn { flex: 1; }
+  .toasts { left: 16px; right: 16px; bottom: calc(var(--tabs) + 12px); }
+}
+
+/* Au doigt : des cibles plus grandes. */
+@media (pointer: coarse) {
+  .icon-btn { width: 40px; height: 40px; }
+  .entry .row-actions { width: auto; }
+}

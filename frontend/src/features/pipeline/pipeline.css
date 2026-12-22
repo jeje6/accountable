@@ -1,6 +1,8 @@
 /* La page a la hauteur de la fenêtre ; chaque colonne défile seule. */
 .pipeline { height: 100vh; margin: -28px 0 -40px; padding: 28px 0 16px; display: flex; flex-direction: column; }
-.board-total { border-radius: var(--radius); background: var(--panel); box-shadow: var(--shadow); padding: 8px 16px; font-size: 13px; color: var(--ink-muted); }
+.board-total { border-radius: var(--radius); background: var(--panel); box-shadow: var(--shadow); padding: 8px 16px; }
+.board-total span { font-size: 13px; color: var(--ink-muted); }
+.board-total + .btn { margin-left: 8px; }
 .board-total b { display: block; color: var(--ink); font-size: 18px; font-weight: 600; letter-spacing: -0.04em; line-height: 1.3; }
 
 .board {
@@ -14,7 +16,7 @@
 .column header { background: var(--stage); color: var(--on-stage); padding: 14px 16px; }
 .column header .top { display: flex; justify-content: space-between; align-items: center; height: 28px; }
 .column header h2 { font-size: 17px; }
-.column header .icon-btn { margin-right: -8px; }
+.column header .icon-btn { width: 28px; height: 28px; margin-right: -6px; }
 .column header .icon-btn:focus-visible { outline-color: currentColor; }
 .column header p { font-size: 13px; font-weight: 500; white-space: nowrap; }
 .column header p .num { letter-spacing: -0.04em; }
@@ -34,9 +36,8 @@
   flex: none; height: 146px; padding: 10px; display: flex; flex-direction: column;
   background: var(--bg); border-radius: 8px; cursor: grab; user-select: none; touch-action: manipulation;
 }
-.card:hover { background: #e7edef; }
+.card:hover { box-shadow: 0 2px 4px rgba(7, 59, 76, 0.1), 0 8px 20px rgba(7, 59, 76, 0.1); }
 .card.is-late { background: var(--raspberry-tint); }
-.card.is-late:hover { background: #fbdde4; }
 .card:focus-visible { outline-offset: -2px; }
 .card.dragging { opacity: 0.35; }
 .card.lifted { cursor: grabbing; box-shadow: 0 10px 30px rgba(7, 59, 76, 0.28); }
@@ -50,3 +51,25 @@
 .card .meter i { display: block; height: 100%; border-radius: 9px; background: var(--stage); }
 .card .foot { display: flex; justify-content: space-between; align-items: center; height: 20px; font-size: 12px; flex: none; }
 .card .foot .num { letter-spacing: -0.03em; }
+
+/* Écran très bas, un téléphone couché : la page défile plutôt que d'écraser les colonnes. */
+.pipeline { min-height: 520px; }
+
+@media (max-width: 767px) {
+  /* 42 px : le nom de l'application, au-dessus. */
+  .pipeline { height: calc(100dvh - 42px - var(--tabs)); margin: -12px 0 -24px; padding: 12px 0; }
+  .main:has(.pipeline) { padding-bottom: calc(var(--tabs) + 24px); }
+  .pipeline .actions { display: contents; }
+  .board-total { order: 1; flex: 1; padding: 6px 12px; }
+  .board-total + .btn { margin-left: 0; }
+  .board-total b { font-size: 16px; }
+  /* Une colonne, et un bout de la suivante pour inviter à faire défiler. */
+  .board { grid-template-columns: repeat(6, min(76vw, 300px)); margin: 0 -16px; padding: 0 16px 6px; scroll-snap-type: x proximity; scroll-padding: 16px; }
+  .board:has(.dragging) { scroll-snap-type: none; }
+  .column { scroll-snap-align: start; }
+}
+
+@media (pointer: coarse) {
+  .card { -webkit-touch-callout: none; }
+  .column header .icon-btn { width: 40px; height: 40px; margin-right: -12px; }
+}

@@ -81,15 +81,17 @@ export function DataTable<T extends Named>(props: Props<T>) {
 
   return (
     <div className="table-wrap">
-      <table aria-label={label}>
-        <thead>
-          <tr>
+      {/* Rôles explicites : en cartes, sur petit écran, le CSS retire au tableau son sens. */}
+      <table role="table" aria-label={label} className={onSort && 'sortable'}>
+        <thead role="rowgroup">
+          <tr role="row">
             {columns.map((column) => {
               const header = table.getColumn(column.id)!
               const direction = header.getIsSorted()
               return (
                 <th
                   key={column.id}
+                  role="columnheader"
                   className={column.align}
                   style={{ width: column.width }}
                   scope="col"
@@ -108,26 +110,26 @@ export function DataTable<T extends Named>(props: Props<T>) {
               )
             })}
             {actions && (
-              <th scope="col" style={{ width: 78 }}>
+              <th role="columnheader" scope="col" className="actions-cell" style={{ width: 78 }}>
                 <span className="sr-only">Actions</span>
               </th>
             )}
           </tr>
         </thead>
-        <tbody>
+        <tbody role="rowgroup">
           {table.getRowModel().rows.map(({ id, original: row }) => (
-            <tr key={id} onClick={(event) => open(event, row)}>
+            <tr key={id} role="row" onClick={(event) => open(event, row)}>
               {columns.map((column, index) => {
                 const value = column.value(row)
                 const content = column.cell ? column.cell(row) : value
                 return (
-                  <td key={column.id} className={column.align} title={typeof value === 'string' ? value : undefined}>
+                  <td key={column.id} role="cell" data-label={column.header} className={[column.align, (value === null || value === '') && 'blank'].filter(Boolean).join(' ') || undefined} title={typeof value === 'string' ? value : undefined}>
                     {index === 0 ? <Link className="name" to={href(row)}>{content}</Link> : content}
                   </td>
                 )
               })}
               {actions && (
-                <td>
+                <td role="cell" className="actions-cell">
                   <div className="row-actions">
                     {onEdit && (
                       <button type="button" className="icon-btn" title="Modifier" aria-label={`Modifier ${row.name}`} onClick={() => onEdit(row)}>

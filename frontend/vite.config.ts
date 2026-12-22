@@ -13,5 +13,6 @@ export default defineConfig({
     strictPort: true,
     proxy: { '/api': api },
   },
-  test: { include: ['src/**/*.test.{ts,tsx}'] },
+  // Un « .only » oublié ferait sauter les autres tests : c'est un échec.
+  test: { include: ['src/**/*.test.{ts,tsx}'], allowOnly: false },
 })

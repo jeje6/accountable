@@ -6,7 +6,8 @@ export default defineConfig({
   // Une seule base et peu de mémoire : un test à la fois.
   workers: 1,
   fullyParallel: false,
-  forbidOnly: Boolean(process.env.CI),
+  // Un « .only » oublié ferait sauter les autres tests : c'est un échec.
+  forbidOnly: true,
   reporter: 'list',
   timeout: 30_000,
   expect: { timeout: 5_000 },

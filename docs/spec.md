@@ -22,7 +22,7 @@ The MVP is a complete sales CRM for one salesperson on their own computer, in Fr
 
 In scope: the five sections (Tableau de bord, Organisations, Contacts, Affaires, Pipeline), the four kinds of record, sample data, persistence across refreshes and restarts, a reset command.
 
-Out of scope, as in the intent: sign-in and several users, dark mode, phone layouts, AI features, email/calendar/phone integrations, other currencies, reports beyond the dashboard, tags and custom fields, changing the pipeline stages, import and export.
+Out of scope, as in the intent: sign-in and several users, dark mode, AI features, email/calendar/phone integrations, other currencies, reports beyond the dashboard, tags and custom fields, changing the pipeline stages, import and export.
 
 ## 2. Requirements
 
@@ -129,7 +129,7 @@ Columns and default order:
 - **R-QA-1** No errors or warnings in the browser console on any screen or action.
 - **R-QA-2** Forms validate before saving and say what is wrong next to the field (« Le nom est obligatoire »). Server errors show as a short message, never a stack trace.
 - **R-QA-3** Every action shows feedback within 100 ms: a toast after save or delete (« Affaire enregistrée »).
-- **R-QA-4** The app works at 1 280 × 800 and above.
+- **R-QA-4** The app works from 360 px wide (phone) up. At 1 280 px and above the layout is the mockup's. Below, the menu becomes an icon strip, then a tab bar at the bottom of a phone; tables become cards, with buttons to sort; panels stack; on a touch screen a long press lifts a pipeline card.
 - **R-QA-5** Before it is called done, someone uses every section and action above in a real browser and checks each screen by eye.
 
 ## 3. Data model

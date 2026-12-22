@@ -1,7 +1,8 @@
 import {
   KeyboardCode,
   KeyboardSensor,
-  PointerSensor,
+  MouseSensor,
+  TouchSensor,
   closestCenter,
   useSensor,
   useSensors,
@@ -85,7 +86,9 @@ export function useBoardDrag(board: Pipeline) {
 
   const sensors = useSensors(
     // Sous 6 px, c'est un clic : il ouvre l'affaire.
-    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
+    // Au doigt, un appui long soulève la carte ; un geste rapide fait défiler.
+    useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 8 } }),
     useSensor(KeyboardSensor, {
       coordinateGetter,
       keyboardCodes: { start: ['Space'], cancel: ['Escape'], end: ['Space', 'Enter'] },

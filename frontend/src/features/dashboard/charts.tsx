@@ -72,7 +72,7 @@ export function RevenueChart({ months }: { months: MonthPoint[] }) {
   return (
     <Frame height={336} text={{ title: 'Revenu gagné par mois', lines: months.map((m) => `${month(m.month)}\u00a0: ${money(m.value)}`) }}>
       {(width) => (
-        <AreaChart width={width} height={336} data={months} accessibilityLayer={false} margin={{ top: 30, right: 0, bottom: 0, left: 0 }}>
+        <AreaChart width={width} height={336} data={months} accessibilityLayer={false} margin={{ top: 26, right: 20, bottom: 0, left: 0 }}>
           <defs>
             <linearGradient id="revenue-fill" x1="0" x2="0" y1="0" y2="1">
               <stop offset="0" stopColor="var(--sea-green)" stopOpacity={0.26} />
@@ -80,8 +80,8 @@ export function RevenueChart({ months }: { months: MonthPoint[] }) {
             </linearGradient>
           </defs>
           <CartesianGrid vertical={false} stroke="rgba(7,59,76,.09)" />
-          <YAxis {...COMMON} width={72} ticks={ticks} domain={[0, ticks[ticks.length - 1]]} tickFormatter={moneyShort} />
-          <XAxis {...COMMON} dataKey="month" ticks={monthTicks(months, width - 72)} interval={0} tickFormatter={month} tickMargin={8} padding={{ left: 26, right: 34 }} />
+          <YAxis {...COMMON} width={70} tickMargin={4} ticks={ticks} domain={[0, ticks[ticks.length - 1]]} tickFormatter={moneyShort} />
+          <XAxis {...COMMON} dataKey="month" height={28} ticks={monthTicks(months, width - 90)} interval={0} tickFormatter={month} tickMargin={7} padding={{ left: (width - 90) / 24, right: (width - 90) / 24 }} />
           <Tooltip isAnimationActive={false} cursor={{ stroke: 'rgba(7,59,76,.3)' }} content={<Tip text={(m) => money(m.value)} />} />
           <Area
             dataKey="value"
@@ -97,7 +97,7 @@ export function RevenueChart({ months }: { months: MonthPoint[] }) {
               index === last ? (
                 <g key="last">
                   <circle cx={cx} cy={cy} r={6} fill="var(--sea-green-text)" stroke="#fff" strokeWidth={2.5} />
-                  <text x={(cx ?? 0) + 28} y={(cy ?? 0) - 14} textAnchor="end" className="chart-value">{moneyWhole(months[last].value)}</text>
+                  <text x={(cx ?? 0) + 16} y={(cy ?? 0) - 13} textAnchor="end" className="chart-value">{moneyWhole(months[last].value)}</text>
                 </g>
               ) : (
                 <g key={index} />
@@ -118,10 +118,10 @@ export function WonDealsChart({ months }: { months: MonthPoint[] }) {
   return (
     <Frame height={306} text={{ title: 'Affaires gagnées par mois', lines: months.map((m) => `${month(m.month)}\u00a0: ${text(m)}`) }}>
       {(width) => (
-        <BarChart width={width} height={306} data={months} accessibilityLayer={false} margin={{ top: 20, right: 20, bottom: 0, left: 0 }}>
+        <BarChart width={width} height={306} data={months} accessibilityLayer={false} barCategoryGap={3} margin={{ top: 26, right: 20, bottom: 0, left: 0 }}>
           <CartesianGrid vertical={false} stroke="rgba(7,59,76,.09)" />
-          <YAxis {...COMMON} width={26} ticks={ticks} domain={[0, ticks[ticks.length - 1]]} />
-          <XAxis {...COMMON} dataKey="month" ticks={monthTicks(months, width - 46)} interval={0} tickFormatter={month} tickMargin={8} />
+          <YAxis {...COMMON} width={24} ticks={ticks} domain={[0, ticks[ticks.length - 1]]} />
+          <XAxis {...COMMON} dataKey="month" height={28} ticks={monthTicks(months, width - 44)} interval={0} tickFormatter={month} tickMargin={7} />
           <Tooltip isAnimationActive={false} cursor={{ fill: 'var(--tint)' }} content={<Tip text={text} />} />
           <Bar dataKey="count" fill="var(--sea-green)" radius={[4, 4, 0, 0]} maxBarSize={24} isAnimationActive={false} />
         </BarChart>
@@ -131,9 +131,9 @@ export function WonDealsChart({ months }: { months: MonthPoint[] }) {
 }
 
 /** Un morceau de barre, avec sa valeur si la place suffit. */
-function Segment({ x, y, width, height, stage, value }: BarShapeProps & { stage: string }) {
+function Segment({ x, y, width, height, stage, value, last }: BarShapeProps & { stage: string; last: boolean }) {
   const amount = Number(Array.isArray(value) ? value[1] - value[0] : value)
-  const inner = Math.max(Number(width) - 2, 0)
+  const inner = Math.max(Number(width) - (last ? 0 : 2), 0)
   if (!amount || !inner) return <g />
   return (
     <g data-stage={stage}>
@@ -157,6 +157,8 @@ interface StageBarProps {
 
 export function StageBar({ label, total, scale, stages, field }: StageBarProps) {
   const row = Object.fromEntries(stages.map((s) => [s.stage, s[field]]))
+  // 2 px entre deux morceaux, mais rien après le dernier : la barre va jusqu'au bord.
+  const last = OPEN_STAGES.findLast((stage) => row[stage] > 0)
   return (
     <div className="stage-bar">
       <p>
@@ -169,7 +171,7 @@ export function StageBar({ label, total, scale, stages, field }: StageBarProps) 
             <XAxis type="number" hide domain={[0, Math.max(scale, 1)]} />
             <YAxis type="category" hide />
             {OPEN_STAGES.map((stage) => (
-              <Bar key={stage} dataKey={stage} stackId="all" isAnimationActive={false} shape={(props: BarShapeProps) => <Segment {...props} stage={stage} />} />
+              <Bar key={stage} dataKey={stage} stackId="all" isAnimationActive={false} shape={(props: BarShapeProps) => <Segment {...props} stage={stage} last={stage === last} />} />
             ))}
           </BarChart>
         )}
