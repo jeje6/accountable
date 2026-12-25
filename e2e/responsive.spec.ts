@@ -83,8 +83,15 @@ test.describe('téléphone', () => {
     await touch('touchEnd')
     const cards = page.locator('[data-stage="new"] .cards')
     await expect.poll(() => cards.evaluate((e) => e.scrollTop)).toBeGreaterThan(20)
-    await cards.evaluate((e) => e.scrollTo(0, 0))
-    await expect.poll(async () => Math.round((await card.boundingBox())!.y)).toBe(Math.round(from.y))
+    // L'élan continue après le doigt : on attend l'arrêt avant de remonter.
+    await cards.evaluate(async (e) => {
+      for (let still = 0, last = -1; still < 10; last = e.scrollTop) {
+        await new Promise(requestAnimationFrame)
+        still = e.scrollTop === last ? still + 1 : 0
+      }
+      e.scrollTo(0, 0)
+    })
+    await expect.poll(() => cards.evaluate((e) => e.scrollTop)).toBe(0)
 
     // Appui long, puis glissement vers la colonne voisine, à moitié visible.
     await touch('touchStart', x, y)
