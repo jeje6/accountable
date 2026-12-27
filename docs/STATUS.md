@@ -1,6 +1,6 @@
 # Status
 
-The MVP in `docs/spec.md` is built, following `docs/plan.md`: dashboard, organizations, contacts, deals, pipeline, timelines and follow-ups, all in French.
+Everything in `docs/spec.md` is built: dashboard, organizations, contacts, deals, pipeline, timelines and follow-ups, all in French.
 
 ## Run it
 
@@ -24,4 +24,3 @@ The end-to-end tests need Google Chrome: `npx playwright install chrome` (asks f
 - The layout adapts from 360 px wide up. The breakpoints are 1 279, 1 139, 1 023 and 767 px, at the end of `base.css`, `dashboard.css` and `pipeline.css`.
 - The monthly charts use the close date, and winning a deal does not change it. A deal won today with a close date next month shows in the charts next month.
 - There is no migration tool: a change to the tables means reseeding, which loses what was entered. Add migrations before anyone keeps real data.
-- `--sea-green-text` is `#048563`, slightly darker than the spec's `#048A67`, and muted text is Midnight at 72 % instead of 65 %, so that small text passes WCAG AA.
