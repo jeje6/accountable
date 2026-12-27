@@ -40,5 +40,13 @@ test('date et heure', () => {
 })
 
 test('pourcentage', () => {
-  expect(['0', '75 %', '100', '101', '-1', '7,5', ''].map(parsePercent)).toEqual([0, 75, 100, null, null, null, null])
+  expect(['0', '75 %', '100', '101', '-1', '7,5', ''].map(parsePercent)).toEqual([
+    0,
+    75,
+    100,
+    null,
+    null,
+    null,
+    null,
+  ])
 })

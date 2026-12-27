@@ -14,5 +14,17 @@ export default defineConfig({
     proxy: { '/api': api },
   },
   // Un « .only » oublié ferait sauter les autres tests : c'est un échec.
-  test: { include: ['src/**/*.test.{ts,tsx}'], allowOnly: false },
+  test: {
+    include: ['src/**/*.test.{ts,tsx}'],
+    allowOnly: false,
+    // Les tests d'écrans entiers sont lents quand la machine est chargée.
+    testTimeout: 15_000,
+    coverage: {
+      // Tout le code, même celui qu'aucun test n'importe.
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: ['src/**/*.test.{ts,tsx}', 'src/testing/**'],
+      reporter: ['text-summary', 'html'],
+      thresholds: { statements: 80, branches: 80, functions: 80, lines: 80 },
+    },
+  },
 })

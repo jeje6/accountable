@@ -33,11 +33,18 @@ export function FollowUps({ data }: { data: Dashboard }) {
             disabled={done.has(activity.id)}
             onChange={() => markDone(activity.id)}
           />
-          <label htmlFor={`relance-${activity.id}`} className="cut" title={activity.description}>{activity.description}</label>
-          <span className="links cut" title={[activity.contact?.name, activity.deal?.name].filter(Boolean).join(', ')}>
+          <label htmlFor={`relance-${activity.id}`} className="cut" title={activity.description}>
+            {activity.description}
+          </label>
+          <span
+            className="links cut"
+            title={[activity.contact?.name, activity.deal?.name].filter(Boolean).join(', ')}
+          >
             <ActivityLinks activity={activity} />
           </span>
-          <span className={`num due ${activity.follow_up_status === 'overdue' ? 'late' : ''}`}>{date(activity.follow_up_date!)}</span>
+          <span className={`num due ${activity.follow_up_status === 'overdue' ? 'late' : ''}`}>
+            {date(activity.follow_up_date!)}
+          </span>
         </li>
       ))}
     </ul>
@@ -49,19 +56,34 @@ export function FollowUps({ data }: { data: Dashboard }) {
       <div className="inside">
         <h2>Relances à faire</h2>
         <div className="alerts">
-          <div><b className="num">{data.overdue_follow_ups}</b>{data.overdue_follow_ups > 1 ? 'relances' : 'relance'} en retard</div>
-          <Link to="/affaires?q=en+retard"><b className="num">{data.late_deals.count}</b>{data.late_deals.count > 1 ? 'affaires' : 'affaire'} en retard</Link>
+          <div>
+            <b className="num">{data.overdue_follow_ups}</b>
+            {data.overdue_follow_ups > 1 ? 'relances' : 'relance'} en retard
+          </div>
+          <Link to="/affaires?q=en+retard">
+            <b className="num">{data.late_deals.count}</b>
+            {data.late_deals.count > 1 ? 'affaires' : 'affaire'} en retard
+          </Link>
         </div>
-        <div className="follow-list" tabIndex={0} role="group" aria-label="Liste des relances">
+        <div className="follow-list" role="group" aria-label="Liste des relances">
           {(['overdue', 'today', 'week'] as const).map((group) => (
             <div key={group} className="group">
-              <h3>{FOLLOW_UP_GROUP_LABELS[group]}<span className="num muted">{data.follow_ups[group].length}</span></h3>
-              {data.follow_ups[group].length > 0 ? rows(data.follow_ups[group]) : <p className="muted">{NOTHING[group]}</p>}
+              <h3>
+                {FOLLOW_UP_GROUP_LABELS[group]}
+                <span className="num muted">{data.follow_ups[group].length}</span>
+              </h3>
+              {data.follow_ups[group].length > 0 ? (
+                rows(data.follow_ups[group])
+              ) : (
+                <p className="muted">{NOTHING[group]}</p>
+              )}
             </div>
           ))}
           {later.length > 0 && (
             <details className="group">
-              <summary>{FOLLOW_UP_GROUP_LABELS.later} ({later.length})</summary>
+              <summary>
+                {FOLLOW_UP_GROUP_LABELS.later} ({later.length})
+              </summary>
               {rows(later)}
             </details>
           )}

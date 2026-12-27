@@ -18,8 +18,15 @@ const BACK = { to: '/contacts', label: 'Contacts' }
 
 export function ContactPage() {
   const id = useRecordId()
-  const query = useQuery({ queryKey: ['contacts', id], queryFn: ({ signal }) => api.contact(id, signal) })
-  return <QueryState query={query}>{(contact) => <Record key={contact.id} contact={contact} />}</QueryState>
+  const query = useQuery({
+    queryKey: ['contacts', id],
+    queryFn: ({ signal }) => api.contact(id, signal),
+  })
+  return (
+    <QueryState query={query}>
+      {(contact) => <Record key={contact.id} contact={contact} />}
+    </QueryState>
+  )
 }
 
 function Record({ contact }: { contact: ContactDetail }) {
@@ -37,26 +44,59 @@ function Record({ contact }: { contact: ContactDetail }) {
           <h2>Informations</h2>
           <Details
             rows={[
-              ['Organisation', organization && <Link className="link" to={`/organisations/${organization.id}`}>{organization.name}</Link>],
+              [
+                'Organisation',
+                organization && (
+                  <Link className="link" to={`/organisations/${organization.id}`}>
+                    {organization.name}
+                  </Link>
+                ),
+              ],
               ['Poste', contact.job_title],
-              ['E-mail', email && <a className="link" href={`mailto:${email}`}>{email}</a>],
-              ['Téléphone', phone && <a className="link num" href={`tel:${phone.replace(/\s/g, '')}`}>{phone}</a>],
+              [
+                'E-mail',
+                email && (
+                  <a className="link" href={`mailto:${email}`}>
+                    {email}
+                  </a>
+                ),
+              ],
+              [
+                'Téléphone',
+                phone && (
+                  <a className="link num" href={`tel:${phone.replace(/\s/g, '')}`}>
+                    {phone}
+                  </a>
+                ),
+              ],
             ]}
           />
         </section>
         <div className="stack">
           <section className="panel">
             <div className="panel-head">
-              <h2>Affaires <span className="num muted">{deals.length}</span></h2>
+              <h2>
+                Affaires <span className="num muted">{deals.length}</span>
+              </h2>
             </div>
-            <DataTable label="Affaires" columns={RECORD_DEAL_COLUMNS} rows={deals} href={(d) => `/affaires/${d.id}`} empty="Aucune affaire pour le moment" />
+            <DataTable
+              label="Affaires"
+              columns={RECORD_DEAL_COLUMNS}
+              rows={deals}
+              href={(d) => `/affaires/${d.id}`}
+              empty="Aucune affaire pour le moment"
+            />
           </section>
           <TimelinePanel activities={contact.timeline} contact={contact} />
         </div>
       </div>
       {open === 'edit' && <ContactForm contact={contact} onClose={close} />}
       {open === 'delete' && (
-        <DeleteDialog target={{ kind: 'contacts', id, name }} onClose={close} onDeleted={() => void navigate(BACK.to)} />
+        <DeleteDialog
+          target={{ kind: 'contacts', id, name }}
+          onClose={close}
+          onDeleted={() => void navigate(BACK.to)}
+        />
       )}
     </>
   )

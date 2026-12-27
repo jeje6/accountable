@@ -5,7 +5,14 @@
  * backend/tests/test_move.py, et la réponse du serveur a toujours le dernier mot.
  */
 
-import { OPEN_STAGES, type Deal, type Pipeline, type PipelineColumn, type Stage, type Totals } from './api'
+import {
+  OPEN_STAGES,
+  type Deal,
+  type Pipeline,
+  type PipelineColumn,
+  type Stage,
+  type Totals,
+} from './api'
 
 export const USUAL_PROBABILITY: Record<Stage, number> = {
   new: 10,
@@ -39,7 +46,9 @@ export function totals(deals: Deal[]): Totals {
 }
 
 function column(stage: Stage, deals: Deal[]): PipelineColumn {
-  const numbered = deals.map((deal, position) => (deal.position === position ? deal : { ...deal, position }))
+  const numbered = deals.map((deal, position) =>
+    deal.position === position ? deal : { ...deal, position },
+  )
   return { stage, ...totals(numbered), deals: numbered }
 }
 

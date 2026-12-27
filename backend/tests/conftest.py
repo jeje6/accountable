@@ -91,7 +91,9 @@ class Api:
         return response.json()
 
     def move(self, deal, stage, index=0):
-        return self.client.post(f"/api/deals/{deal['id']}/move", json={"stage": stage, "index": index})
+        return self.client.post(
+            f"/api/deals/{deal['id']}/move", json={"stage": stage, "index": index}
+        )
 
     def column(self, stage):
         """Les noms des affaires d'une étape, après avoir vérifié leur numérotation."""

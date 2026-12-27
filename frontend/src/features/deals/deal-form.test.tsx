@@ -9,7 +9,8 @@ import { DealForm } from './DealForm'
 
 const dupont = { id: 1, name: 'Dupont' }
 const lambert = { id: 2, name: 'Lambert' }
-const contact = (id: number, name: string, organization: typeof dupont) => ({ id, name, organization }) as Contact
+const contact = (id: number, name: string, organization: typeof dupont) =>
+  ({ id, name, organization }) as Contact
 
 const deal: Deal = {
   id: 7,
@@ -28,7 +29,14 @@ const deal: Deal = {
 beforeAll(() => {
   // Radix Select s'appuie sur des fonctions que jsdom n'a pas.
   Object.assign(Element.prototype, { hasPointerCapture: () => false, scrollIntoView: () => {} })
-  vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} })
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  )
 })
 
 let save: ReturnType<typeof vi.spyOn>
@@ -48,7 +56,11 @@ afterEach(() => {
 })
 
 async function open(props: Parameters<typeof DealForm>[0]) {
-  render(<QueryClientProvider client={queryClient}><DealForm {...props} /></QueryClientProvider>)
+  render(
+    <QueryClientProvider client={queryClient}>
+      <DealForm {...props} />
+    </QueryClientProvider>,
+  )
   await waitFor(() => expect(queryClient.getQueryData(['contacts'])).toBeDefined())
 }
 
@@ -103,7 +115,9 @@ test('une probabilité tapée après l’étape est envoyée', async () => {
 test('changer d’organisation retire un contact qui n’y travaille pas', async () => {
   await open({ deal, onClose: () => {} })
   await choose('Organisation', 'Lambert')
-  expect(screen.getByRole('combobox', { name: 'Contact principal' }).textContent).toContain('Aucun contact')
+  expect(screen.getByRole('combobox', { name: 'Contact principal' }).textContent).toContain(
+    'Aucun contact',
+  )
   await userEvent.click(screen.getByRole('combobox', { name: 'Contact principal' }))
   const offered = (await screen.findAllByRole('option')).map((option) => option.textContent)
   expect(offered).toEqual(['Aucun contact', 'Chloé'])

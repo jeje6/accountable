@@ -16,6 +16,9 @@ import { CONTACT_COLUMNS } from './columns'
 const ALL = 'tous'
 const FILTERS = [ALL, ...STATUSES] as const
 
+const withStatus = (contacts: Contact[], filter: (typeof FILTERS)[number]) =>
+  filter === ALL ? contacts : contacts.filter((c) => c.status === filter)
+
 export function ContactsPage() {
   const list = useListParams()
   const query = useQuery({ queryKey: ['contacts'], queryFn: ({ signal }) => api.contacts(signal) })
@@ -25,12 +28,20 @@ export function ContactsPage() {
   const found = useMemo(
     () =>
       (query.data ?? [])
-        .filter((c) => matches(list.search, [c.name, c.organization?.name, c.job_title, c.email, c.phone, STATUS_LABELS[c.status]]))
+        .filter((c) =>
+          matches(list.search, [
+            c.name,
+            c.organization?.name,
+            c.job_title,
+            c.email,
+            c.phone,
+            STATUS_LABELS[c.status],
+          ]),
+        )
         .sort((a, b) => compare(a.name, b.name)),
     [query.data, list.search],
   )
-  const withStatus = (filter: (typeof FILTERS)[number]) => (filter === ALL ? found : found.filter((c) => c.status === filter))
-  const rows = useMemo(() => withStatus(status), [found, status])
+  const rows = useMemo(() => withStatus(found, status), [found, status])
 
   return (
     <>
@@ -49,7 +60,8 @@ export function ContactsPage() {
           >
             {FILTERS.map((filter) => (
               <ToggleGroup.Item key={filter} value={filter}>
-                {filter === ALL ? 'Tous' : STATUS_LABELS[filter]} <span className="num">{withStatus(filter).length}</span>
+                {filter === ALL ? 'Tous' : STATUS_LABELS[filter]}{' '}
+                <span className="num">{withStatus(found, filter).length}</span>
               </ToggleGroup.Item>
             ))}
           </ToggleGroup.Root>
@@ -61,7 +73,10 @@ export function ContactsPage() {
               columns={CONTACT_COLUMNS}
               rows={rows}
               href={(c) => `/contacts/${c.id}`}
-              empty={noResult(list.search, status === ALL ? 'Aucun contact pour le moment' : 'Aucun contact avec ce statut')}
+              empty={noResult(
+                list.search,
+                status === ALL ? 'Aucun contact pour le moment' : 'Aucun contact avec ce statut',
+              )}
               sort={list.sort}
               onSort={list.setSort}
               onEdit={(record) => setForm({ record })}
@@ -72,7 +87,10 @@ export function ContactsPage() {
       </section>
       {form && <ContactForm contact={form.record} onClose={() => setForm(undefined)} />}
       {deleting && (
-        <DeleteDialog target={{ kind: 'contacts', id: deleting.id, name: deleting.name }} onClose={() => setDeleting(undefined)} />
+        <DeleteDialog
+          target={{ kind: 'contacts', id: deleting.id, name: deleting.name }}
+          onClose={() => setDeleting(undefined)}
+        />
       )}
     </>
   )

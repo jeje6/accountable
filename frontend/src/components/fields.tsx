@@ -13,28 +13,46 @@ interface FieldProps {
 function useField({ error, hint }: FieldProps) {
   const id = useId()
   const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined
-  return { id, control: { id, 'aria-invalid': error ? true : undefined, 'aria-describedby': describedBy } }
+  return {
+    id,
+    control: { id, 'aria-invalid': error ? true : undefined, 'aria-describedby': describedBy },
+  }
 }
 
-function Field({ id, label, error, hint, children }: FieldProps & { id: string; children: ReactNode }) {
+function Field({
+  id,
+  label,
+  error,
+  hint,
+  children,
+}: FieldProps & { id: string; children: ReactNode }) {
   return (
     <div className="field">
       <label htmlFor={id}>{label}</label>
       {children}
       {error ? (
-        <p className="error" id={`${id}-error`}>{error}</p>
+        <p className="error" id={`${id}-error`}>
+          {error}
+        </p>
       ) : (
-        hint && <p className="hint" id={`${id}-hint`}>{hint}</p>
+        hint && (
+          <p className="hint" id={`${id}-hint`}>
+            {hint}
+          </p>
+        )
       )}
     </div>
   )
 }
 
-type InputProps = FieldProps & InputHTMLAttributes<HTMLInputElement> & { ref?: Ref<HTMLInputElement>; unit?: string }
+type InputProps = FieldProps &
+  InputHTMLAttributes<HTMLInputElement> & { ref?: Ref<HTMLInputElement>; unit?: string }
 
 export function TextField({ label, error, hint, unit, className = '', ...input }: InputProps) {
   const { id, control } = useField({ label, error, hint })
-  const field = <input autoComplete="off" {...input} {...control} className={`input ${className}`} />
+  const field = (
+    <input autoComplete="off" {...input} {...control} className={`input ${className}`} />
+  )
   return (
     <Field id={id} label={label} error={error} hint={hint}>
       {unit ? (
@@ -49,7 +67,8 @@ export function TextField({ label, error, hint, unit, className = '', ...input }
   )
 }
 
-type AreaProps = FieldProps & InputHTMLAttributes<HTMLTextAreaElement> & { ref?: Ref<HTMLTextAreaElement> }
+type AreaProps = FieldProps &
+  InputHTMLAttributes<HTMLTextAreaElement> & { ref?: Ref<HTMLTextAreaElement> }
 
 export function TextArea({ label, error, hint, ...input }: AreaProps) {
   const { id, control } = useField({ label, error, hint })
@@ -136,7 +155,9 @@ export function SelectField<V extends string>(props: SelectProps<V>) {
       >
         <Select.Trigger {...control} ref={ref} className="input select">
           <Select.Value placeholder={placeholder} />
-          <Select.Icon><ChevronDown size={16} aria-hidden /></Select.Icon>
+          <Select.Icon>
+            <ChevronDown size={16} aria-hidden />
+          </Select.Icon>
         </Select.Trigger>
         <Select.Portal>
           <Select.Content className="options" position="popper" sideOffset={4}>
@@ -144,7 +165,9 @@ export function SelectField<V extends string>(props: SelectProps<V>) {
               {lines.map((option) => (
                 <Select.Item key={option.value} value={option.value} className="option">
                   <Select.ItemText>{option.label}</Select.ItemText>
-                  <Select.ItemIndicator><Check size={16} aria-hidden /></Select.ItemIndicator>
+                  <Select.ItemIndicator>
+                    <Check size={16} aria-hidden />
+                  </Select.ItemIndicator>
                 </Select.Item>
               ))}
             </Select.Viewport>
@@ -155,5 +178,7 @@ export function SelectField<V extends string>(props: SelectProps<V>) {
   )
 }
 
-export const optionsFrom = <V extends string>(values: readonly V[], labels: Record<V, string>): Option<V>[] =>
-  values.map((value) => ({ value, label: labels[value] }))
+export const optionsFrom = <V extends string>(
+  values: readonly V[],
+  labels: Record<V, string>,
+): Option<V>[] => values.map((value) => ({ value, label: labels[value] }))

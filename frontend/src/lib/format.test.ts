@@ -27,16 +27,29 @@ describe('montants', () => {
 
 describe('dates', () => {
   test('date', () => expect(f.date('2026-12-22')).toBe('22/12/2026'))
-  test('date et heure', () => expect(f.dateTime(new Date(2026, 11, 22, 14, 30))).toBe('22/12/2026 14:30'))
+  test('date et heure', () =>
+    expect(f.dateTime(new Date(2026, 11, 22, 14, 30))).toBe('22/12/2026 14:30'))
   test('une heure UTC est montrée à l’heure locale', () => {
     const local = new Date(2026, 11, 31, 23, 45)
     expect(f.dateTime(local.toISOString())).toBe('31/12/2026 23:45')
   })
   test('mois', () => {
-    const months = Array.from({ length: 12 }, (_, i) => plain(f.month(`2026-${String(i + 1).padStart(2, '0')}`)))
+    const months = Array.from({ length: 12 }, (_, i) =>
+      plain(f.month(`2026-${String(i + 1).padStart(2, '0')}`)),
+    )
     expect(months).toEqual([
-      'janv. 26', 'févr. 26', 'mars 26', 'avr. 26', 'mai 26', 'juin 26',
-      'juil. 26', 'août 26', 'sept. 26', 'oct. 26', 'nov. 26', 'déc. 26',
+      'janv. 26',
+      'févr. 26',
+      'mars 26',
+      'avr. 26',
+      'mai 26',
+      'juin 26',
+      'juil. 26',
+      'août 26',
+      'sept. 26',
+      'oct. 26',
+      'nov. 26',
+      'déc. 26',
     ])
   })
 })
@@ -53,11 +66,33 @@ test('pluriels', () => {
 })
 
 test('libellés', () => {
-  expect(Object.values(f.STAGE_LABELS)).toEqual(['Nouveau', 'Qualifié', 'Proposition', 'Négociation', 'Gagné', 'Perdu'])
+  expect(Object.values(f.STAGE_LABELS)).toEqual([
+    'Nouveau',
+    'Qualifié',
+    'Proposition',
+    'Négociation',
+    'Gagné',
+    'Perdu',
+  ])
   expect(Object.values(f.STATUS_LABELS)).toEqual(['Prospect', 'Qualifié', 'Client'])
-  expect(Object.values(f.ACTIVITY_LABELS)).toEqual(['Note', 'Appel', 'E-mail', 'Changement d’étape'])
-  expect(Object.values(f.FOLLOW_UP_LABELS)).toEqual(['En retard', 'Aujourd’hui', 'À venir', 'Faite'])
-  expect(Object.values(f.FOLLOW_UP_GROUP_LABELS)).toEqual(['En retard', 'Aujourd’hui', 'Cette semaine', 'Plus tard'])
+  expect(Object.values(f.ACTIVITY_LABELS)).toEqual([
+    'Note',
+    'Appel',
+    'E-mail',
+    'Changement d’étape',
+  ])
+  expect(Object.values(f.FOLLOW_UP_LABELS)).toEqual([
+    'En retard',
+    'Aujourd’hui',
+    'À venir',
+    'Faite',
+  ])
+  expect(Object.values(f.FOLLOW_UP_GROUP_LABELS)).toEqual([
+    'En retard',
+    'Aujourd’hui',
+    'Cette semaine',
+    'Plus tard',
+  ])
 })
 
 describe('confirmation de suppression', () => {
@@ -76,13 +111,18 @@ describe('confirmation de suppression', () => {
     ])
   })
   test.each([
-    [{ contacts: 3, deals: 2, activities: 14 }, 'Ses 3 contacts, 2 affaires et 14 activités seront aussi supprimés.'],
+    [
+      { contacts: 3, deals: 2, activities: 14 },
+      'Ses 3 contacts, 2 affaires et 14 activités seront aussi supprimés.',
+    ],
     [{ contacts: 1, activities: 2 }, 'Son contact et 2 activités seront aussi supprimés.'],
     [{ deals: 1 }, 'Son affaire sera aussi supprimée.'],
     [{ activities: 5 }, 'Ses 5 activités seront aussi supprimées.'],
     [{}, 'Rien d’autre ne sera supprimé.'],
-    [{ contacts: 1, unlinked_deals: 1 },
-      'Son contact sera aussi supprimé. 1 affaire d’une autre organisation sera conservée, sans contact principal.'],
+    [
+      { contacts: 1, unlinked_deals: 1 },
+      'Son contact sera aussi supprimé. 1 affaire d’une autre organisation sera conservée, sans contact principal.',
+    ],
   ])('organisation %o', (impact, expected) => expect(text('organizations', impact)).toBe(expected))
   test('contact', () => {
     expect(text('contacts', { activities: 1, unlinked_deals: 2 })).toBe(

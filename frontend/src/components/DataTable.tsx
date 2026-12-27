@@ -83,7 +83,7 @@ export function DataTable<T extends Named>(props: Props<T>) {
     <div className="table-wrap">
       {/* Rôles explicites : en cartes, sur petit écran, le CSS retire au tableau son sens. */}
       <table role="table" aria-label={label} className={onSort && 'sortable'}>
-        <thead role="rowgroup">
+        <thead>
           <tr role="row">
             {columns.map((column) => {
               const header = table.getColumn(column.id)!
@@ -95,10 +95,16 @@ export function DataTable<T extends Named>(props: Props<T>) {
                   className={column.align}
                   style={{ width: column.width }}
                   scope="col"
-                  aria-sort={direction ? (direction === 'asc' ? 'ascending' : 'descending') : undefined}
+                  aria-sort={
+                    direction ? (direction === 'asc' ? 'ascending' : 'descending') : undefined
+                  }
                 >
                   {onSort ? (
-                    <button type="button" onClick={() => header.toggleSorting()} title={`Trier par ${column.header.toLowerCase()}`}>
+                    <button
+                      type="button"
+                      onClick={() => header.toggleSorting()}
+                      title={`Trier par ${column.header.toLowerCase()}`}
+                    >
                       {column.header}
                       {direction === 'asc' && <ArrowUp size={14} aria-hidden />}
                       {direction === 'desc' && <ArrowDown size={14} aria-hidden />}
@@ -116,15 +122,31 @@ export function DataTable<T extends Named>(props: Props<T>) {
             )}
           </tr>
         </thead>
-        <tbody role="rowgroup">
+        <tbody>
           {table.getRowModel().rows.map(({ id, original: row }) => (
             <tr key={id} role="row" onClick={(event) => open(event, row)}>
               {columns.map((column, index) => {
                 const value = column.value(row)
                 const content = column.cell ? column.cell(row) : value
                 return (
-                  <td key={column.id} role="cell" data-label={column.header} className={[column.align, (value === null || value === '') && 'blank'].filter(Boolean).join(' ') || undefined} title={typeof value === 'string' ? value : undefined}>
-                    {index === 0 ? <Link className="name" to={href(row)}>{content}</Link> : content}
+                  <td
+                    key={column.id}
+                    role="cell"
+                    data-label={column.header}
+                    className={
+                      [column.align, (value === null || value === '') && 'blank']
+                        .filter(Boolean)
+                        .join(' ') || undefined
+                    }
+                    title={typeof value === 'string' ? value : undefined}
+                  >
+                    {index === 0 ? (
+                      <Link className="name" to={href(row)}>
+                        {content}
+                      </Link>
+                    ) : (
+                      content
+                    )}
                   </td>
                 )
               })}
@@ -132,12 +154,24 @@ export function DataTable<T extends Named>(props: Props<T>) {
                 <td role="cell" className="actions-cell">
                   <div className="row-actions">
                     {onEdit && (
-                      <button type="button" className="icon-btn" title="Modifier" aria-label={`Modifier ${row.name}`} onClick={() => onEdit(row)}>
+                      <button
+                        type="button"
+                        className="icon-btn"
+                        title="Modifier"
+                        aria-label={`Modifier ${row.name}`}
+                        onClick={() => onEdit(row)}
+                      >
                         <Pencil size={16} aria-hidden />
                       </button>
                     )}
                     {onDelete && (
-                      <button type="button" className="icon-btn danger" title="Supprimer" aria-label={`Supprimer ${row.name}`} onClick={() => onDelete(row)}>
+                      <button
+                        type="button"
+                        className="icon-btn danger"
+                        title="Supprimer"
+                        aria-label={`Supprimer ${row.name}`}
+                        onClick={() => onDelete(row)}
+                      >
                         <Trash2 size={16} aria-hidden />
                       </button>
                     )}

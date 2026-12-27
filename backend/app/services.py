@@ -450,9 +450,8 @@ def create_activity(conn: Connection, data: ActivityIn) -> int:
     if data.contact_id is None and data.deal_id is None:
         raise AppError(422, "Une activité doit être liée à un contact ou à une affaire")
     values = data.model_dump()
-    if data.contact_id is not None:
-        if not _count(conn, contacts, contacts.c.id == data.contact_id):
-            raise _invalid("contact_id", "Ce contact n’existe pas ou plus")
+    if data.contact_id is not None and not _count(conn, contacts, contacts.c.id == data.contact_id):
+        raise _invalid("contact_id", "Ce contact n’existe pas ou plus")
     if data.deal_id is not None:
         deal = conn.execute(select(deals).where(deals.c.id == data.deal_id)).mappings().first()
         if deal is None:

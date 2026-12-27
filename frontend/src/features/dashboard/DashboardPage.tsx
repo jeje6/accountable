@@ -35,12 +35,28 @@ export function DashboardPage() {
   )
 }
 
-function Tile({ kind, label, value, note }: { kind: string; label: string; value: number; note: string }) {
+function Tile({
+  kind,
+  label,
+  value,
+  note,
+}: {
+  kind: string
+  label: string
+  value: number
+  note: string
+}) {
   const [amount, unit] = moneyWhole(value).split(/\s(?=\$)/)
   return (
     <section className={`tile ${kind}`} aria-label={label}>
       <h2>{label}</h2>
-      <p className="value num">{amount}<span className="unit">{NBSP}{unit}</span></p>
+      <p className="value num">
+        {amount}
+        <span className="unit">
+          {NBSP}
+          {unit}
+        </span>
+      </p>
       <p>{note}</p>
     </section>
   )
@@ -52,9 +68,24 @@ function Panels({ data }: { data: Dashboard }) {
   const widest = Math.max(funnel[0].value, 1)
   return (
     <div className="dashboard">
-      <Tile kind="open" label="Pipeline ouvert" value={open.value} note={count(open.count, 'affaire ouverte', 'affaires ouvertes')} />
-      <Tile kind="expected" label="Revenu attendu" value={open.expected_revenue} note={`${percent(share)} du pipeline`} />
-      <Tile kind="won" label="Gagné ce mois" value={won.value} note={count(won.count, 'affaire gagnée', 'affaires gagnées')} />
+      <Tile
+        kind="open"
+        label="Pipeline ouvert"
+        value={open.value}
+        note={count(open.count, 'affaire ouverte', 'affaires ouvertes')}
+      />
+      <Tile
+        kind="expected"
+        label="Revenu attendu"
+        value={open.expected_revenue}
+        note={`${percent(share)} du pipeline`}
+      />
+      <Tile
+        kind="won"
+        label="Gagné ce mois"
+        value={won.value}
+        note={count(won.count, 'affaire gagnée', 'affaires gagnées')}
+      />
 
       <FollowUps data={data} />
 
@@ -69,7 +100,10 @@ function Panels({ data }: { data: Dashboard }) {
           {funnel.map((step) => (
             <li key={step.stage} data-stage={step.stage}>
               <p>
-                <span><b>{STAGE_LABELS[step.stage]}</b> <span className="muted">{count(step.count, 'affaire')}</span></span>
+                <span>
+                  <b>{STAGE_LABELS[step.stage]}</b>{' '}
+                  <span className="muted">{count(step.count, 'affaire')}</span>
+                </span>
                 <span className="num">{moneyWhole(step.value)}</span>
               </p>
               <div className="bar" style={{ width: `${(100 * step.value) / widest}%` }} />
@@ -77,7 +111,8 @@ function Panels({ data }: { data: Dashboard }) {
           ))}
         </ul>
         <p className="funnel-note">
-          Valeur des affaires arrivées à cette étape ou plus loin, affaires gagnées comprises. Les affaires perdues ne sont pas comptées.
+          Valeur des affaires arrivées à cette étape ou plus loin, affaires gagnées comprises. Les
+          affaires perdues ne sont pas comptées.
         </p>
       </section>
 
@@ -88,25 +123,50 @@ function Panels({ data }: { data: Dashboard }) {
 
       <section className="panel wide" aria-label="Pipeline par étape">
         <h2>Pipeline par étape</h2>
-        <StageBar label="Valeur ouverte" total={open.value} scale={open.value} stages={data.by_stage} field="value" />
-        <StageBar label="Revenu attendu" total={open.expected_revenue} scale={open.value} stages={data.by_stage} field="expected_revenue" />
+        <StageBar
+          label="Valeur ouverte"
+          total={open.value}
+          scale={open.value}
+          stages={data.by_stage}
+          field="value"
+        />
+        <StageBar
+          label="Revenu attendu"
+          total={open.expected_revenue}
+          scale={open.value}
+          stages={data.by_stage}
+          field="expected_revenue"
+        />
         <ul className="legend" aria-hidden>
-          {data.by_stage.map(({ stage }) => <li key={stage} data-stage={stage}><i />{STAGE_LABELS[stage]}</li>)}
+          {data.by_stage.map(({ stage }) => (
+            <li key={stage} data-stage={stage}>
+              <i />
+              {STAGE_LABELS[stage]}
+            </li>
+          ))}
         </ul>
       </section>
 
       <section className="panel full" aria-label="Activité récente">
         <h2>Activité récente</h2>
-        {data.recent_activity.length === 0 && <p className="empty small">Aucune activité pour le moment</p>}
+        {data.recent_activity.length === 0 && (
+          <p className="empty small">Aucune activité pour le moment</p>
+        )}
         <ul className="recent">
           {data.recent_activity.map((activity) => (
             <li key={activity.id}>
               <ActivityIcon type={activity.type} />
               <div>
-                <p className="cut" title={activity.description}>{activity.description}</p>
-                <p className="links cut"><ActivityLinks activity={activity} /></p>
+                <p className="cut" title={activity.description}>
+                  {activity.description}
+                </p>
+                <p className="links cut">
+                  <ActivityLinks activity={activity} />
+                </p>
               </div>
-              <time className="num" dateTime={activity.occurred_at}>{dateTime(activity.occurred_at)}</time>
+              <time className="num" dateTime={activity.occurred_at}>
+                {dateTime(activity.occurred_at)}
+              </time>
             </li>
           ))}
         </ul>

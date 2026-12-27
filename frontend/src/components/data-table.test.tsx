@@ -33,14 +33,27 @@ function Page({ rows = ROWS, search = '' }) {
   const list = useListParams()
   return (
     <>
-      <DataTable label="Essai" columns={COLUMNS} rows={rows} href={(r) => `/fiche/${r.id}`} empty={noResult(search, 'Rien')} sort={list.sort} onSort={list.setSort} onDelete={onDelete} />
+      <DataTable
+        label="Essai"
+        columns={COLUMNS}
+        rows={rows}
+        href={(r) => `/fiche/${r.id}`}
+        empty={noResult(search, 'Rien')}
+        sort={list.sort}
+        onSort={list.setSort}
+        onDelete={onDelete}
+      />
       <output>{useLocation().pathname + useLocation().search}</output>
     </>
   )
 }
 
 const show = (props = {}, path = '/') =>
-  render(<MemoryRouter initialEntries={[path]} useTransitions={false}><Page {...props} /></MemoryRouter>)
+  render(
+    <MemoryRouter initialEntries={[path]} useTransitions={false}>
+      <Page {...props} />
+    </MemoryRouter>,
+  )
 const names = () => screen.getAllByRole('link').map((link) => link.textContent)
 const header = (name: string) => screen.getByRole('columnheader', { name })
 const sortBy = (name: string) => userEvent.click(within(header(name)).getByRole('button'))
@@ -85,7 +98,9 @@ test('le tri vient de l’adresse', () => {
 
 test('état vide', () => {
   show({ rows: [], search: 'zzz' })
-  expect(screen.getByText(/Aucun résultat pour/).textContent).toBe('Aucun résultat pour «\u00a0zzz\u00a0»')
+  expect(screen.getByText(/Aucun résultat pour/).textContent).toBe(
+    'Aucun résultat pour «\u00a0zzz\u00a0»',
+  )
 })
 
 test('un clic sur la ligne ouvre la fiche, pas un clic sur une action', async () => {

@@ -17,7 +17,9 @@ function NotFound() {
   return (
     <>
       <PageHeader title="Page introuvable" />
-      <Link to="/" className="btn quiet">Retour au tableau de bord</Link>
+      <Link to="/" className="btn quiet">
+        Retour au tableau de bord
+      </Link>
     </>
   )
 }

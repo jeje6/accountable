@@ -1,0 +1,3 @@
+# Prettier ne s’occupe que du frontend ; ici, ce qui y est généré.
+dist/
+coverage/

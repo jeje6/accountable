@@ -311,14 +311,14 @@ class _Builder:
         self.deals.append(deal)
         for day, before, after in zip(reversed(days), path, path[1:], strict=False):
             text = rules.stage_change_text(before, after)
-            self.add_activity(
-                "stage_change", text, day, deal, from_stage=before, to_stage=after
-            )
+            self.add_activity("stage_change", text, day, deal, from_stage=before, to_stage=after)
 
     def won_dates(self) -> list[date]:
         """Dates de clôture des affaires gagnées, jamais après aujourd'hui."""
         dates = []
-        for month, count in zip(reversed(rules.last_months(self.today)), WON_PER_MONTH, strict=True):
+        for month, count in zip(
+            reversed(rules.last_months(self.today)), WON_PER_MONTH, strict=True
+        ):
             year, number = map(int, month.split("-"))
             last_day = monthrange(year, number)[1]
             if (year, number) == (self.today.year, self.today.month):
@@ -349,8 +349,9 @@ class _Builder:
         for offset, kind, text, target in FOLLOW_UPS:
             due = self.today + timedelta(days=offset)
             day = min(due, self.today) - timedelta(days=self.random.randint(1, 6))
-            deal = by_name.get(target)
-            contact_id = None if deal else target + 1
+            # Le nom d'une affaire, ou le rang d'un contact dans CONTACTS.
+            deal = by_name[target] if isinstance(target, str) else None
+            contact_id = target + 1 if isinstance(target, int) else None
             self.add_activity(kind, text, day, deal, contact_id, follow_up_date=due)
         for number in range(ACTIVITY_COUNT - len(self.activities)):
             kind = self.random.choices(["call", "email", "note"], weights=[4, 4, 3])[0]

@@ -16,7 +16,9 @@ def test_create_read_update(api, client):
     assert client.get(path).json() == changed
 
 
-@pytest.mark.parametrize("email", ["zoe", "zoe@", "zoe@exemple", "zoe martin@exemple.fr", "a@b@c.fr"])
+@pytest.mark.parametrize(
+    "email", ["zoe", "zoe@", "zoe@exemple", "zoe martin@exemple.fr", "a@b@c.fr"]
+)
 def test_email_format(client, email):
     response = client.post("/api/contacts", json={"last_name": "Martin", "email": email})
     assert response.status_code == 422

@@ -1,0 +1,9 @@
+# Pour l'analyse des fichiers du disque (npm run check:secrets:files).
+# L'analyse de l'historique git n'utilise pas ce fichier : un .env ajouté à git y serait signalé.
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Le .env local, ignoré par git"
+paths = ['''(^|/)\.env$''']

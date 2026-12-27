@@ -17,7 +17,11 @@ from app.main import app
         ("DELETE", "contacts/99", None),
         ("GET", "contacts/99/delete-impact", None),
         ("GET", "deals/99", None),
-        ("PUT", "deals/99", {"name": "x", "organization_id": 1, "value": 1, "close_date": "2027-01-01"}),
+        (
+            "PUT",
+            "deals/99",
+            {"name": "x", "organization_id": 1, "value": 1, "close_date": "2027-01-01"},
+        ),
         ("DELETE", "deals/99", None),
         ("GET", "deals/99/delete-impact", None),
         ("POST", "deals/99/move", {"stage": "new", "index": 0}),

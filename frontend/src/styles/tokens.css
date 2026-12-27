@@ -33,9 +33,27 @@
 }
 
 /* Couleur d'une étape et du texte posé dessus : tableau, entonnoir, graphiques. */
-[data-stage='new'] { --stage: var(--cerulean); --on-stage: #fff; }
-[data-stage='qualified'] { --stage: var(--marigold); --on-stage: var(--ink); }
-[data-stage='proposal'] { --stage: var(--coral); --on-stage: var(--ink); }
-[data-stage='negotiation'] { --stage: var(--sea-green-text); --on-stage: #fff; }
-[data-stage='won'] { --stage: var(--sea-green); --on-stage: var(--ink); }
-[data-stage='lost'] { --stage: var(--lost); --on-stage: var(--ink); }
+[data-stage='new'] {
+  --stage: var(--cerulean);
+  --on-stage: #fff;
+}
+[data-stage='qualified'] {
+  --stage: var(--marigold);
+  --on-stage: var(--ink);
+}
+[data-stage='proposal'] {
+  --stage: var(--coral);
+  --on-stage: var(--ink);
+}
+[data-stage='negotiation'] {
+  --stage: var(--sea-green-text);
+  --on-stage: #fff;
+}
+[data-stage='won'] {
+  --stage: var(--sea-green);
+  --on-stage: var(--ink);
+}
+[data-stage='lost'] {
+  --stage: var(--lost);
+  --on-stage: var(--ink);
+}

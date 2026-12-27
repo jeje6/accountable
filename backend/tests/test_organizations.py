@@ -26,7 +26,8 @@ def test_list_carries_counts(api):
 
 
 @pytest.mark.parametrize(
-    ("first", "second"), [("Dupont", "DUPONT"), ("Épicerie", "épicerie"), ("Épicerie", "É" + "PICERIE")]
+    ("first", "second"),
+    [("Dupont", "DUPONT"), ("Épicerie", "épicerie"), ("Épicerie", "É" + "PICERIE")],
 )
 def test_name_is_unique_ignoring_case(api, client, first, second):
     api.organization(first)

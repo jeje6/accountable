@@ -10,7 +10,10 @@ import { STATUS_LABELS } from '../../lib/format'
 const schema = z.object({
   first_name: z.string(),
   last_name: z.string().trim().min(1, 'Le nom est obligatoire'),
-  email: z.string().trim().regex(/^$|^[^@\s]+@[^@\s.]+(\.[^@\s.]+)+$/, 'L’adresse e-mail n’est pas valide'),
+  email: z
+    .string()
+    .trim()
+    .regex(/^$|^[^@\s]+@[^@\s.]+(\.[^@\s.]+)+$/, 'L’adresse e-mail n’est pas valide'),
   phone: z.string(),
   job_title: z.string(),
   organization_id: z.string(),
@@ -23,27 +26,53 @@ interface Props {
   onClose: () => void
 }
 
+/** Les champs texte d'un contact peuvent être nuls ; ceux du formulaire, jamais. */
+function initialValues(
+  contact: Contact | undefined,
+  organization: Link | null | undefined,
+): z.input<typeof schema> {
+  const organization_id = organization ? String(organization.id) : ''
+  if (!contact)
+    return {
+      first_name: '',
+      last_name: '',
+      email: '',
+      phone: '',
+      job_title: '',
+      organization_id,
+      status: 'lead',
+    }
+  return {
+    first_name: contact.first_name ?? '',
+    last_name: contact.last_name,
+    email: contact.email ?? '',
+    phone: contact.phone ?? '',
+    job_title: contact.job_title ?? '',
+    organization_id,
+    status: contact.status,
+  }
+}
+
 export function ContactForm({ contact, organization, onClose }: Props) {
   const current = contact ? contact.organization : organization
   const form = useForm({
     resolver: zodResolver(schema),
-    defaultValues: {
-      first_name: contact?.first_name ?? '',
-      last_name: contact?.last_name ?? '',
-      email: contact?.email ?? '',
-      phone: contact?.phone ?? '',
-      job_title: contact?.job_title ?? '',
-      organization_id: current ? String(current.id) : '',
-      status: contact?.status ?? 'lead',
-    },
+    defaultValues: initialValues(contact, current),
   })
-  const { control, register, formState: { errors } } = form
+  const {
+    control,
+    register,
+    formState: { errors },
+  } = form
   return (
     <FormSheet
       title={contact ? 'Modifier le contact' : 'Nouveau contact'}
       form={form}
       save={(values) =>
-        api.saveContact(contact?.id, { ...values, organization_id: values.organization_id ? Number(values.organization_id) : null })
+        api.saveContact(contact?.id, {
+          ...values,
+          organization_id: values.organization_id ? Number(values.organization_id) : null,
+        })
       }
       saved="Contact enregistré"
       onClose={onClose}
@@ -56,17 +85,37 @@ export function ContactForm({ contact, organization, onClose }: Props) {
         control={control}
         name="organization_id"
         render={({ field: { ref, value, onChange } }) => (
-          <OrganizationPicker ref={ref} label="Organisation" none="Aucune organisation" current={current} value={value} onChange={onChange} error={errors.organization_id?.message} />
+          <OrganizationPicker
+            ref={ref}
+            label="Organisation"
+            none="Aucune organisation"
+            current={current}
+            value={value}
+            onChange={onChange}
+            error={errors.organization_id?.message}
+          />
         )}
       />
       <TextField label="Poste" error={errors.job_title?.message} {...register('job_title')} />
       <TextField label="E-mail" type="email" error={errors.email?.message} {...register('email')} />
-      <TextField label="Téléphone" type="tel" error={errors.phone?.message} {...register('phone')} />
+      <TextField
+        label="Téléphone"
+        type="tel"
+        error={errors.phone?.message}
+        {...register('phone')}
+      />
       <Controller
         control={control}
         name="status"
         render={({ field: { ref, value, onChange } }) => (
-          <SelectField ref={ref} label="Statut" options={optionsFrom(STATUSES, STATUS_LABELS)} value={value} onChange={onChange} error={errors.status?.message} />
+          <SelectField
+            ref={ref}
+            label="Statut"
+            options={optionsFrom(STATUSES, STATUS_LABELS)}
+            value={value}
+            onChange={onChange}
+            error={errors.status?.message}
+          />
         )}
       />
     </FormSheet>

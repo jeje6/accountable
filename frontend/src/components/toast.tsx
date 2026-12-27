@@ -38,7 +38,11 @@ export function Toaster() {
           duration={kind === 'error' ? 8000 : undefined}
           onOpenChange={(open) => !open && set(messages.filter((m) => m.id !== id))}
         >
-          {kind === 'error' ? <CircleAlert size={18} aria-hidden /> : <CircleCheck size={18} aria-hidden />}
+          {kind === 'error' ? (
+            <CircleAlert size={18} aria-hidden />
+          ) : (
+            <CircleCheck size={18} aria-hidden />
+          )}
           <Toast.Description>{text}</Toast.Description>
         </Toast.Root>
       ))}

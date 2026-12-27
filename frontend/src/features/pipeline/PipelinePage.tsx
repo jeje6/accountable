@@ -40,7 +40,9 @@ export function PipelinePage() {
         )}
         <AddButton onClick={() => setAdding({})}>Nouvelle affaire</AddButton>
       </PageHeader>
-      <QueryState query={query}>{(board) => <Board board={board} onAdd={(stage) => setAdding({ stage })} />}</QueryState>
+      <QueryState query={query}>
+        {(board) => <Board board={board} onAdd={(stage) => setAdding({ stage })} />}
+      </QueryState>
       {adding && <DealForm defaults={adding} onClose={() => setAdding(undefined)} />}
     </div>
   )
@@ -52,7 +54,12 @@ function Board({ board, onAdd }: { board: Pipeline; onAdd: (stage: Stage) => voi
     <DndContext {...drag.context} measuring={MEASURING}>
       <div className="board">
         {board.stages.map((column) => (
-          <Column key={column.stage} column={column} deals={drag.dealsIn(column.stage)} onAdd={onAdd} />
+          <Column
+            key={column.stage}
+            column={column}
+            deals={drag.dealsIn(column.stage)}
+            onAdd={onAdd}
+          />
         ))}
       </div>
       <DragOverlay dropAnimation={null}>
@@ -81,17 +88,27 @@ function Column({ column, deals, onAdd }: ColumnProps) {
       <header>
         <div className="top">
           <h2>{label}</h2>
-          <button type="button" className="icon-btn" title="Nouvelle affaire" aria-label={`Nouvelle affaire à l’étape ${label}`} onClick={() => onAdd(stage)}>
+          <button
+            type="button"
+            className="icon-btn"
+            title="Nouvelle affaire"
+            aria-label={`Nouvelle affaire à l’étape ${label}`}
+            onClick={() => onAdd(stage)}
+          >
             <Plus size={16} aria-hidden />
           </button>
         </div>
         <p className="total num">{moneyWhole(column.value)}</p>
-        <p>Attendu <span className="num">{moneyWhole(column.expected_revenue)}</span></p>
+        <p>
+          Attendu <span className="num">{moneyWhole(column.expected_revenue)}</span>
+        </p>
         <p>{count(column.count, 'affaire')}</p>
       </header>
       <SortableContext items={deals.map((d) => d.id)} strategy={verticalListSortingStrategy}>
         <div className="cards">
-          {deals.map((deal) => <Card key={deal.id} deal={deal} />)}
+          {deals.map((deal) => (
+            <Card key={deal.id} deal={deal} />
+          ))}
         </div>
       </SortableContext>
     </section>
@@ -112,6 +129,8 @@ function Card({ deal }: { deal: Deal }) {
     <div
       {...attributes}
       {...listeners}
+      role="button"
+      tabIndex={0}
       ref={setNodeRef}
       className={cardClass(deal, isDragging && 'dragging')}
       style={{ transform: CSS.Translate.toString(transform), transition }}
@@ -130,13 +149,19 @@ function Card({ deal }: { deal: Deal }) {
 function CardContent({ deal }: { deal: Deal }) {
   return (
     <>
-      <div className="name" title={deal.name}>{deal.name}</div>
-      <div className="organization cut muted" title={deal.organization.name}>{deal.organization.name}</div>
+      <div className="name" title={deal.name}>
+        {deal.name}
+      </div>
+      <div className="organization cut muted" title={deal.organization.name}>
+        {deal.organization.name}
+      </div>
       <div className="figures num">
         <span>{moneyWhole(deal.value)}</span>
         <span>{percent(deal.probability)}</span>
       </div>
-      <div className="meter"><i style={{ width: `${deal.probability}%` }} /></div>
+      <div className="meter">
+        <i style={{ width: `${deal.probability}%` }} />
+      </div>
       <div className="foot">
         <span className={deal.is_late ? 'num late' : 'num muted'}>{date(deal.close_date)}</span>
         {deal.is_late && <LateBadge />}

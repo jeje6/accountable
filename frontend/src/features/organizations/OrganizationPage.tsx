@@ -27,12 +27,19 @@ function webAddress(website: string) {
 function Website({ website }: { website: string }) {
   const href = webAddress(website)
   if (!href) return website
-  return <a className="link" href={href} target="_blank" rel="noreferrer">{website}</a>
+  return (
+    <a className="link" href={href} target="_blank" rel="noreferrer">
+      {website}
+    </a>
+  )
 }
 
 export function OrganizationPage() {
   const id = useRecordId()
-  const query = useQuery({ queryKey: ['organizations', id], queryFn: ({ signal }) => api.organization(id, signal) })
+  const query = useQuery({
+    queryKey: ['organizations', id],
+    queryFn: ({ signal }) => api.organization(id, signal),
+  })
   return (
     <QueryState query={query}>
       {(organization) => <Record key={organization.id} organization={organization} />}
@@ -45,7 +52,10 @@ function Record({ organization }: { organization: OrganizationDetail }) {
   const [open, setOpen] = useState<'edit' | 'delete' | 'contact' | 'deal'>()
   const close = () => setOpen(undefined)
   const { id, name, contacts, deals } = organization
-  const sortedContacts = useMemo(() => [...contacts].sort((a, b) => compare(a.name, b.name)), [contacts])
+  const sortedContacts = useMemo(
+    () => [...contacts].sort((a, b) => compare(a.name, b.name)),
+    [contacts],
+  )
   return (
     <>
       <PageHeader title={name} back={BACK}>
@@ -66,17 +76,37 @@ function Record({ organization }: { organization: OrganizationDetail }) {
         <div className="stack">
           <section className="panel">
             <div className="panel-head">
-              <h2>Contacts <span className="num muted">{contacts.length}</span></h2>
-              <AddButton small onClick={() => setOpen('contact')}>Ajouter un contact</AddButton>
+              <h2>
+                Contacts <span className="num muted">{contacts.length}</span>
+              </h2>
+              <AddButton small onClick={() => setOpen('contact')}>
+                Ajouter un contact
+              </AddButton>
             </div>
-            <DataTable label="Contacts" columns={RECORD_CONTACT_COLUMNS} rows={sortedContacts} href={(c) => `/contacts/${c.id}`} empty="Aucun contact pour le moment" />
+            <DataTable
+              label="Contacts"
+              columns={RECORD_CONTACT_COLUMNS}
+              rows={sortedContacts}
+              href={(c) => `/contacts/${c.id}`}
+              empty="Aucun contact pour le moment"
+            />
           </section>
           <section className="panel">
             <div className="panel-head">
-              <h2>Affaires <span className="num muted">{deals.length}</span></h2>
-              <AddButton small onClick={() => setOpen('deal')}>Ajouter une affaire</AddButton>
+              <h2>
+                Affaires <span className="num muted">{deals.length}</span>
+              </h2>
+              <AddButton small onClick={() => setOpen('deal')}>
+                Ajouter une affaire
+              </AddButton>
             </div>
-            <DataTable label="Affaires" columns={RECORD_DEAL_COLUMNS} rows={deals} href={(d) => `/affaires/${d.id}`} empty="Aucune affaire pour le moment" />
+            <DataTable
+              label="Affaires"
+              columns={RECORD_DEAL_COLUMNS}
+              rows={deals}
+              href={(d) => `/affaires/${d.id}`}
+              empty="Aucune affaire pour le moment"
+            />
           </section>
         </div>
       </div>
@@ -84,7 +114,11 @@ function Record({ organization }: { organization: OrganizationDetail }) {
       {open === 'contact' && <ContactForm organization={organization} onClose={close} />}
       {open === 'deal' && <DealForm defaults={{ organization }} onClose={close} />}
       {open === 'delete' && (
-        <DeleteDialog target={{ kind: 'organizations', id, name }} onClose={close} onDeleted={() => void navigate(BACK.to)} />
+        <DeleteDialog
+          target={{ kind: 'organizations', id, name }}
+          onClose={close}
+          onDeleted={() => void navigate(BACK.to)}
+        />
       )}
     </>
   )

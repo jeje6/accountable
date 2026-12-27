@@ -21,7 +21,13 @@ export function DealsPage() {
   const rows = useMemo(
     () =>
       (query.data ?? []).filter((d) =>
-        matches(list.search, [d.name, d.organization.name, d.contact?.name, STAGE_LABELS[d.stage], d.is_late ? 'En retard' : null]),
+        matches(list.search, [
+          d.name,
+          d.organization.name,
+          d.contact?.name,
+          STAGE_LABELS[d.stage],
+          d.is_late ? 'En retard' : null,
+        ]),
       ),
     [query.data, list.search],
   )
@@ -52,7 +58,10 @@ export function DealsPage() {
       </section>
       {form && <DealForm deal={form.record} onClose={() => setForm(undefined)} />}
       {deleting && (
-        <DeleteDialog target={{ kind: 'deals', id: deleting.id, name: deleting.name }} onClose={() => setDeleting(undefined)} />
+        <DeleteDialog
+          target={{ kind: 'deals', id: deleting.id, name: deleting.name }}
+          onClose={() => setDeleting(undefined)}
+        />
       )}
     </>
   )

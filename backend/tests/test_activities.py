@@ -68,7 +68,9 @@ def test_follow_up_done_and_undone(api, client, contact):
     activity = api.activity(contact, follow_up_date="2026-12-21")
     assert activity["follow_up_status"] == "overdue"
     path = f"/api/activities/{activity['id']}"
-    assert client.patch(f"{path}/follow-up", json={"done": True}).json()["follow_up_status"] == "done"
+    assert (
+        client.patch(f"{path}/follow-up", json={"done": True}).json()["follow_up_status"] == "done"
+    )
     same_date = {"type": "note", "description": "x", "follow_up_date": "2026-12-21"}
     assert client.put(path, json=same_date).json()["follow_up_done"] is True
     undone = client.patch(f"{path}/follow-up", json={"done": False}).json()

@@ -1,6 +1,14 @@
 /** Tous les formats français et tous les libellés. Rien d'autre ne met en forme une valeur. */
 
-import type { ActivityType, DeleteImpact, FollowUpGroup, FollowUpStatus, RecordKind, Stage, Status } from './api'
+import type {
+  ActivityType,
+  DeleteImpact,
+  FollowUpGroup,
+  FollowUpStatus,
+  RecordKind,
+  Stage,
+  Status,
+} from './api'
 
 export const NBSP = '\u00a0'
 
@@ -41,7 +49,11 @@ export const FOLLOW_UP_GROUP_LABELS: Record<FollowUpGroup, string> = {
 }
 
 const cents = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'USD' })
-const whole = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })
+const whole = new Intl.NumberFormat('fr-FR', {
+  style: 'currency',
+  currency: 'USD',
+  maximumFractionDigits: 0,
+})
 const plain = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 const percentage = new Intl.NumberFormat('fr-FR', { style: 'percent', maximumFractionDigits: 0 })
 const oneDecimal = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 })
@@ -96,7 +108,8 @@ function alsoDeleted(impact: DeleteImpact) {
   ].filter((part) => part.n > 0)
   if (parts.length === 0) return ''
   const agreement = impact.contacts > 0 ? '' : 'e'
-  if (parts.length === 1 && parts[0].n === 1) return `Son ${parts[0].one} sera aussi supprimé${agreement}.`
+  if (parts.length === 1 && parts[0].n === 1)
+    return `Son ${parts[0].one} sera aussi supprimé${agreement}.`
   const names = list.format(parts.map((part) => count(part.n, part.one, part.many)))
   const [possessive, rest] = parts[0].n === 1 ? ['Son', names.slice(2)] : ['Ses', names]
   return `${possessive} ${rest} seront aussi supprimé${agreement}s.`
@@ -124,7 +137,9 @@ export function deleteMessage(kind: RecordKind, name: string, impact: DeleteImpa
   }
   if (kind === 'contacts') {
     sentences.push(keptDeals(impact.unlinked_deals, ''))
-    sentences.push('Les activités liées aussi à une affaire restent dans l’historique de l’affaire.')
+    sentences.push(
+      'Les activités liées aussi à une affaire restent dans l’historique de l’affaire.',
+    )
   }
   const text = sentences.filter(Boolean).join(' ')
   return {

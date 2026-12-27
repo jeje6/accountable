@@ -25,6 +25,7 @@ export function lockPipeline() {
 /** Après chaque écriture : tout est relu, sauf le pipeline en cours de glissement. */
 export function refreshAll(except?: (query: Query) => boolean) {
   void queryClient.invalidateQueries({
-    predicate: (query) => !(pipelineLocks > 0 && query.queryKey[0] === 'pipeline') && !except?.(query),
+    predicate: (query) =>
+      !(pipelineLocks > 0 && query.queryKey[0] === 'pipeline') && !except?.(query),
   })
 }

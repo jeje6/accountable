@@ -36,7 +36,15 @@ export function PageHeader({ title, back, badges, children }: Props) {
   )
 }
 
-export function AddButton({ children, onClick, small }: { children: string; onClick: () => void; small?: boolean }) {
+export function AddButton({
+  children,
+  onClick,
+  small,
+}: {
+  children: string
+  onClick: () => void
+  small?: boolean
+}) {
   return (
     <button type="button" className={small ? 'btn quiet small' : 'btn'} onClick={onClick}>
       <Plus size={16} aria-hidden />

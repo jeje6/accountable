@@ -68,7 +68,11 @@ test('la même colonne garde la probabilité, une autre la remplace', () => {
   const same = applyMove(custom, { id: 1, stage: 'new', index: 0 })
   expect(column(same, 'new').deals[0]).toMatchObject({ probability: 42, is_late: true })
   const won = applyMove(custom, { id: 1, stage: 'won', index: 0 })
-  expect(column(won, 'won').deals[0]).toMatchObject({ probability: 100, expected_revenue: 1000, is_late: false })
+  expect(column(won, 'won').deals[0]).toMatchObject({
+    probability: 100,
+    expected_revenue: 1000,
+    is_late: false,
+  })
 })
 
 test('totaux des colonnes et du tableau', () => {
@@ -83,7 +87,12 @@ test('arrondi une seule fois, à la fin, comme le backend', () => {
   expect(totals([half]).expected_revenue).toBe(0.01)
   expect(totals([half, half]).expected_revenue).toBe(0.01)
   expect(totals([half, half, half]).expected_revenue).toBe(0.02)
-  expect(totals([deal(1, 'A', 'new', { value: 1234.56, probability: 50 }), deal(2, 'B', 'new', { value: 1 })])).toEqual({
+  expect(
+    totals([
+      deal(1, 'A', 'new', { value: 1234.56, probability: 50 }),
+      deal(2, 'B', 'new', { value: 1 }),
+    ]),
+  ).toEqual({
     count: 2,
     value: 1235.56,
     expected_revenue: 617.38,

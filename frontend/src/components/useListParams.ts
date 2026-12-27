@@ -28,7 +28,8 @@ export function useListParams() {
     search: params.get('q') ?? '',
     setSearch: (value: string) => set('q', value),
     sort,
-    setSort: ([first]: SortingState) => set('tri', first ? `${first.desc ? '-' : ''}${first.id}` : ''),
+    setSort: ([first]: SortingState) =>
+      set('tri', first ? `${first.desc ? '-' : ''}${first.id}` : ''),
     status: params.get('statut') ?? '',
     setStatus: (value: string) => set('statut', value),
   }

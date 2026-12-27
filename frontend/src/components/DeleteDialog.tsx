@@ -41,7 +41,10 @@ export function DeleteDialog({ target, onClose, onDeleted }: Props) {
       onDeleted?.()
       toast(DELETED[kind])
       // L'enregistrement supprimé n'est pas relu : il répondrait « introuvable ».
-      refreshAll(({ queryKey }) => queryKey[0] === 'delete-impact' || (queryKey[0] === kind && queryKey[1] === id))
+      refreshAll(
+        ({ queryKey }) =>
+          queryKey[0] === 'delete-impact' || (queryKey[0] === kind && queryKey[1] === id),
+      )
     },
     onError: (error) => {
       onClose()

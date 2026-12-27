@@ -26,7 +26,10 @@ export function Sidebar() {
           <NavLink key={to} to={to} end={to === '/'} aria-label={label}>
             <Icon size={18} aria-hidden />
             {/* Dans la barre d'onglets du téléphone, seul le premier mot tient. */}
-            <span>{label.split(' ')[0]}<span className="rest">{label.slice(label.split(' ')[0].length)}</span></span>
+            <span>
+              {label.split(' ')[0]}
+              <span className="rest">{label.slice(label.split(' ')[0].length)}</span>
+            </span>
           </NavLink>
         ))}
       </nav>

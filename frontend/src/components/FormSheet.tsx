@@ -17,7 +17,14 @@ interface Props<V extends FieldValues> {
 }
 
 /** Formulaire dans un panneau à droite ; la page reste visible. */
-export function FormSheet<V extends FieldValues>({ title, form, save, saved, onClose, children }: Props<V>) {
+export function FormSheet<V extends FieldValues>({
+  title,
+  form,
+  save,
+  saved,
+  onClose,
+  children,
+}: Props<V>) {
   const { errors, isSubmitting } = form.formState
 
   async function submit(values: V) {
@@ -41,7 +48,11 @@ export function FormSheet<V extends FieldValues>({ title, form, save, saved, onC
       <Dialog.Portal>
         <Dialog.Overlay className="overlay" />
         {/* Un clic à côté ne ferme pas : la saisie serait perdue. */}
-        <Dialog.Content className="sheet" aria-describedby={undefined} onInteractOutside={(event) => event.preventDefault()}>
+        <Dialog.Content
+          className="sheet"
+          aria-describedby={undefined}
+          onInteractOutside={(event) => event.preventDefault()}
+        >
           <header>
             <Dialog.Title>{title}</Dialog.Title>
             <Dialog.Close className="icon-btn" aria-label="Fermer" title="Fermer">
@@ -50,12 +61,18 @@ export function FormSheet<V extends FieldValues>({ title, form, save, saved, onC
           </header>
           <form noValidate onSubmit={form.handleSubmit(submit)}>
             <div className="fields">
-              {errors.root?.server && <p className="form-error" role="alert">{errors.root.server.message}</p>}
+              {errors.root?.server && (
+                <p className="form-error" role="alert">
+                  {errors.root.server.message}
+                </p>
+              )}
               {children}
             </div>
             <footer>
               <Dialog.Close className="btn quiet">Annuler</Dialog.Close>
-              <button type="submit" className="btn" disabled={isSubmitting}>Enregistrer</button>
+              <button type="submit" className="btn" disabled={isSubmitting}>
+                Enregistrer
+              </button>
             </footer>
           </form>
         </Dialog.Content>

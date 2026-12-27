@@ -118,4 +118,6 @@ def test_follow_up_group(due, group):
 
 
 def test_stage_change_text():
-    assert rules.stage_change_text("proposal", "negotiation") == "Passé de Proposition à Négociation"
+    assert (
+        rules.stage_change_text("proposal", "negotiation") == "Passé de Proposition à Négociation"
+    )

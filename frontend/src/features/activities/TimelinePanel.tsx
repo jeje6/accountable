@@ -20,13 +20,31 @@ export function TimelinePanel({ activities, contact, deal }: Props) {
     <section className="panel">
       <div className="panel-head">
         <h2>Historique</h2>
-        <AddButton small onClick={() => setForm({})}>Journaliser une activité</AddButton>
+        <AddButton small onClick={() => setForm({})}>
+          Journaliser une activité
+        </AddButton>
       </div>
-      <Timeline activities={activities} on={contact ? 'contact' : 'deal'} onEdit={(record) => setForm({ record })} onDelete={setDeleting} />
-      {form && <ActivityForm activity={form.record} contact={contact} deal={deal} onClose={() => setForm(undefined)} />}
+      <Timeline
+        activities={activities}
+        on={contact ? 'contact' : 'deal'}
+        onEdit={(record) => setForm({ record })}
+        onDelete={setDeleting}
+      />
+      {form && (
+        <ActivityForm
+          activity={form.record}
+          contact={contact}
+          deal={deal}
+          onClose={() => setForm(undefined)}
+        />
+      )}
       {deleting && (
         <DeleteDialog
-          target={{ kind: 'activities', id: deleting.id, name: `${ACTIVITY_LABELS[deleting.type]} du ${dateTime(deleting.occurred_at)}` }}
+          target={{
+            kind: 'activities',
+            id: deleting.id,
+            name: `${ACTIVITY_LABELS[deleting.type]} du ${dateTime(deleting.occurred_at)}`,
+          }}
           onClose={() => setDeleting(undefined)}
         />
       )}

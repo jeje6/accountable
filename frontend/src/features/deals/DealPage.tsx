@@ -56,8 +56,20 @@ function Record({ deal }: { deal: DealDetail }) {
           </div>
           <Details
             rows={[
-              ['Organisation', <Link className="link" to={`/organisations/${organization.id}`}>{organization.name}</Link>],
-              ['Contact principal', contact && <Link className="link" to={`/contacts/${contact.id}`}>{contact.name}</Link>],
+              [
+                'Organisation',
+                <Link className="link" to={`/organisations/${organization.id}`}>
+                  {organization.name}
+                </Link>,
+              ],
+              [
+                'Contact principal',
+                contact && (
+                  <Link className="link" to={`/contacts/${contact.id}`}>
+                    {contact.name}
+                  </Link>
+                ),
+              ],
               ['Valeur', <span className="num">{money(deal.value)}</span>],
               ['Probabilité', <span className="num">{percent(deal.probability)}</span>],
               ['Revenu attendu', <span className="num">{money(deal.expected_revenue)}</span>],
@@ -69,7 +81,11 @@ function Record({ deal }: { deal: DealDetail }) {
       </div>
       {open === 'edit' && <DealForm deal={deal} onClose={close} />}
       {open === 'delete' && (
-        <DeleteDialog target={{ kind: 'deals', id, name }} onClose={close} onDeleted={() => void navigate(BACK.to)} />
+        <DeleteDialog
+          target={{ kind: 'deals', id, name }}
+          onClose={close}
+          onDeleted={() => void navigate(BACK.to)}
+        />
       )}
     </>
   )

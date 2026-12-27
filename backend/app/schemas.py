@@ -1,9 +1,10 @@
 """Modèles des requêtes et des réponses, avec leurs messages en français."""
 
 import re
+from collections.abc import Mapping, Sequence
 from datetime import UTC, date, datetime
 from decimal import Decimal
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
 from pydantic import AfterValidator, BaseModel, BeforeValidator, Field, PlainSerializer
 from pydantic_core import PydanticCustomError
@@ -40,7 +41,7 @@ INVALID = {
 }
 
 
-def french_fields(errors: list[dict]) -> dict[str, str]:
+def french_fields(errors: Sequence[Mapping[str, Any]]) -> dict[str, str]:
     """Traduit les erreurs de Pydantic : un message français par champ."""
     fields: dict[str, str] = {}
     for error in errors:
@@ -86,7 +87,9 @@ def _utc(value: datetime) -> datetime:
     return value.replace(tzinfo=UTC) if value.tzinfo is None else value.astimezone(UTC)
 
 
-Required = Annotated[str, Field(max_length=200), BeforeValidator(_strip), AfterValidator(_not_blank)]
+Required = Annotated[
+    str, Field(max_length=200), BeforeValidator(_strip), AfterValidator(_not_blank)
+]
 LongRequired = Annotated[
     str, Field(max_length=5000), BeforeValidator(_strip), AfterValidator(_not_blank)
 ]

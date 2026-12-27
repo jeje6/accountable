@@ -12,8 +12,18 @@ import { parseDate, parseDateTime } from '../../lib/parse'
 const schema = z.object({
   type: z.enum(ACTIVITY_TYPES),
   description: z.string().trim().min(1, 'La description est obligatoire'),
-  occurred_at: z.string().refine((text) => parseDateTime(text) !== null, 'Saisissez une date et une heure, par exemple 22/12/2026 14:30'),
-  follow_up_date: z.string().refine((text) => !text.trim() || parseDate(text) !== null, 'Saisissez une date au format JJ/MM/AAAA'),
+  occurred_at: z
+    .string()
+    .refine(
+      (text) => parseDateTime(text) !== null,
+      'Saisissez une date et une heure, par exemple 22/12/2026 14:30',
+    ),
+  follow_up_date: z
+    .string()
+    .refine(
+      (text) => !text.trim() || parseDate(text) !== null,
+      'Saisissez une date au format JJ/MM/AAAA',
+    ),
   deal_id: z.string(),
 })
 
@@ -37,7 +47,11 @@ export function ActivityForm({ activity, contact, deal, onClose }: Props) {
       deal_id: '',
     },
   })
-  const { control, register, formState: { errors } } = form
+  const {
+    control,
+    register,
+    formState: { errors },
+  } = form
   return (
     <FormSheet
       title={activity ? 'Modifier l’activité' : 'Journaliser une activité'}
@@ -47,7 +61,9 @@ export function ActivityForm({ activity, contact, deal, onClose }: Props) {
           type: values.type,
           description: values.description,
           // Sans changement, le backend garde l'heure exacte, secondes comprises.
-          ...(values.occurred_at !== initialMoment && { occurred_at: parseDateTime(values.occurred_at)!.toISOString() }),
+          ...(values.occurred_at !== initialMoment && {
+            occurred_at: parseDateTime(values.occurred_at)!.toISOString(),
+          }),
           follow_up_date: parseDate(values.follow_up_date),
           ...(!activity && {
             contact_id: contact?.id,
@@ -62,16 +78,40 @@ export function ActivityForm({ activity, contact, deal, onClose }: Props) {
         control={control}
         name="type"
         render={({ field: { ref, value, onChange } }) => (
-          <SelectField ref={ref} label="Type" options={optionsFrom(ACTIVITY_TYPES, ACTIVITY_LABELS)} value={value} onChange={onChange} error={errors.type?.message} />
+          <SelectField
+            ref={ref}
+            label="Type"
+            options={optionsFrom(ACTIVITY_TYPES, ACTIVITY_LABELS)}
+            value={value}
+            onChange={onChange}
+            error={errors.type?.message}
+          />
         )}
       />
-      <TextArea label="Description" error={errors.description?.message} {...register('description')} />
-      <TextField label="Date et heure" className="num" placeholder="JJ/MM/AAAA HH:MM" error={errors.occurred_at?.message} {...register('occurred_at')} />
+      <TextArea
+        label="Description"
+        error={errors.description?.message}
+        {...register('description')}
+      />
+      <TextField
+        label="Date et heure"
+        className="num"
+        placeholder="JJ/MM/AAAA HH:MM"
+        error={errors.occurred_at?.message}
+        {...register('occurred_at')}
+      />
       <Controller
         control={control}
         name="follow_up_date"
         render={({ field: { ref, value, onChange } }) => (
-          <DateInput ref={ref} label="Date de relance" hint="Facultative : la relance s’affiche au tableau de bord" value={value} onChange={onChange} error={errors.follow_up_date?.message} />
+          <DateInput
+            ref={ref}
+            label="Date de relance"
+            hint="Facultative : la relance s’affiche au tableau de bord"
+            value={value}
+            onChange={onChange}
+            error={errors.follow_up_date?.message}
+          />
         )}
       />
       {contact && contact.deals.length > 0 && (
@@ -79,7 +119,15 @@ export function ActivityForm({ activity, contact, deal, onClose }: Props) {
           control={control}
           name="deal_id"
           render={({ field: { ref, value, onChange } }) => (
-            <SelectField ref={ref} label="Affaire liée" none="Aucune affaire" options={toOptions(contact.deals)} value={value} onChange={onChange} error={errors.deal_id?.message} />
+            <SelectField
+              ref={ref}
+              label="Affaire liée"
+              none="Aucune affaire"
+              options={toOptions(contact.deals)}
+              value={value}
+              onChange={onChange}
+              error={errors.deal_id?.message}
+            />
           )}
         />
       )}

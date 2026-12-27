@@ -15,9 +15,25 @@ You need Node.js 24 or later (`node -v`) and [uv](https://docs.astral.sh/uv/). W
 
 ## Test it
 
-`npm test` runs the three suites and fails if any test fails. Each also runs alone: `npm run test:backend`, `npm run test:frontend`, `npm run test:e2e`.
+`npm test` runs the three suites and fails if any test fails, or if the unit tests cover less than 80% of the backend or of the frontend (statements, branches, functions and lines). The frontend's detailed report is in `frontend/coverage/index.html`. Each also runs alone: `npm run test:backend`, `npm run test:frontend`, `npm run test:e2e`.
 
 The end-to-end tests need Google Chrome: `npx playwright install chrome` (asks for the sudo password on Linux). They use ports 8001, 8002 and 5174 and their own database in the system's temporary folder, never yours.
+
+## Check it
+
+`npm run check` runs every check, even when one fails, then `npm test`. `npm run check:quick` leaves out the end-to-end tests. `npm run format` fixes the formatting. Each check also runs alone, such as `npm run check:lint`: see `package.json`.
+
+| Check | Tool | Settings |
+| --- | --- | --- |
+| Formatting | Prettier, ruff format | `.prettierrc.json`, `pyproject.toml` |
+| Lint, complexity of 15 at most | ESLint, ruff | `eslint.config.js`, `pyproject.toml` |
+| Types | tsc, ty | `frontend/tsconfig.json`, `pyproject.toml` |
+| Secrets, in the files and in the git history | gitleaks | `gitleaks-files.toml` |
+
+- gitleaks is the only tool that npm and uv don't install: `sudo apt install gitleaks`, `brew install gitleaks` or `winget install gitleaks`.
+- gitleaks allows `.env` on the disk, where git ignores it, but reports it if it's ever committed.
+- One exception to the recommended rules: `eslint.config.js` allows `role="cell"` on `<td>`, which the tables need on small screens.
+- ESLint stays on version 9 because `eslint-plugin-jsx-a11y` doesn't support 10 yet. The root has TypeScript 6 only because `typescript-eslint` doesn't support 7 yet; the frontend is checked with its own TypeScript 7.
 
 ## Good to know
 

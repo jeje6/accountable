@@ -83,7 +83,9 @@ def test_failure_halfway_changes_nothing(api, cards, monkeypatch):
     assert state() == before
 
 
-@pytest.mark.parametrize("body", [{"stage": "new", "index": -1}, {"stage": "autre", "index": 0}, {}])
+@pytest.mark.parametrize(
+    "body", [{"stage": "new", "index": -1}, {"stage": "autre", "index": 0}, {}]
+)
 def test_invalid_move(client, api, cards, body):
     response = client.post(f"/api/deals/{cards['A']['id']}/move", json=body)
     assert response.status_code == 422

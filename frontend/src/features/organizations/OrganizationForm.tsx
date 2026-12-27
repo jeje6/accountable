@@ -12,7 +12,13 @@ const schema = z.object({
   notes: z.string(),
 })
 
-export function OrganizationForm({ organization, onClose }: { organization?: Organization; onClose: () => void }) {
+export function OrganizationForm({
+  organization,
+  onClose,
+}: {
+  organization?: Organization
+  onClose: () => void
+}) {
   const form = useForm({
     resolver: zodResolver(schema),
     defaultValues: {
@@ -22,7 +28,10 @@ export function OrganizationForm({ organization, onClose }: { organization?: Org
       notes: organization?.notes ?? '',
     },
   })
-  const { register, formState: { errors } } = form
+  const {
+    register,
+    formState: { errors },
+  } = form
   return (
     <FormSheet
       title={organization ? 'Modifier l’organisation' : 'Nouvelle organisation'}

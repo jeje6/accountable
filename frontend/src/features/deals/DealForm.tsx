@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQuery } from '@tanstack/react-query'
-import { useRef } from 'react'
-import { Controller, useForm } from 'react-hook-form'
+import { useState } from 'react'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 import { z } from 'zod'
 import { FormSheet } from '../../components/FormSheet'
 import { DateInput, MoneyInput, SelectField, TextField, optionsFrom } from '../../components/fields'
@@ -18,9 +18,18 @@ const schema = z.object({
   organization_id: required('L’organisation est obligatoire'),
   contact_id: z.string(),
   stage: z.enum(STAGES),
-  value: required('La valeur est obligatoire').refine((text) => parseAmount(text) !== null, 'Saisissez un montant positif, par exemple 1 234,56'),
-  probability: required('La probabilité est obligatoire').refine((text) => parsePercent(text) !== null, 'Saisissez un nombre entier entre 0 et 100'),
-  close_date: required('La date de clôture est obligatoire').refine((text) => parseDate(text) !== null, 'Saisissez une date au format JJ/MM/AAAA'),
+  value: required('La valeur est obligatoire').refine(
+    (text) => parseAmount(text) !== null,
+    'Saisissez un montant positif, par exemple 1 234,56',
+  ),
+  probability: required('La probabilité est obligatoire').refine(
+    (text) => parsePercent(text) !== null,
+    'Saisissez un nombre entier entre 0 et 100',
+  ),
+  close_date: required('La date de clôture est obligatoire').refine(
+    (text) => parseDate(text) !== null,
+    'Saisissez une date au format JJ/MM/AAAA',
+  ),
 })
 
 export interface DealDefaults {
@@ -35,37 +44,62 @@ interface Props {
   onClose: () => void
 }
 
+function initialValues(deal: Deal | undefined, defaults: DealDefaults): z.input<typeof schema> {
+  if (deal)
+    return {
+      name: deal.name,
+      organization_id: String(deal.organization.id),
+      contact_id: deal.contact ? String(deal.contact.id) : '',
+      stage: deal.stage,
+      value: amountInput(deal.value),
+      probability: String(deal.probability),
+      close_date: date(deal.close_date),
+    }
+  const { organization, contact, stage = 'new' } = defaults
+  return {
+    name: '',
+    organization_id: organization ? String(organization.id) : '',
+    contact_id: contact ? String(contact.id) : '',
+    stage,
+    value: '',
+    probability: String(USUAL_PROBABILITY[stage]),
+    close_date: '',
+  }
+}
+
 export function DealForm({ deal, defaults = {}, onClose }: Props) {
   const organization = deal?.organization ?? defaults.organization
   const contact = deal ? deal.contact : defaults.contact
-  const stage = deal?.stage ?? defaults.stage ?? 'new'
   const form = useForm({
     resolver: zodResolver(schema),
-    defaultValues: {
-      name: deal?.name ?? '',
-      organization_id: organization ? String(organization.id) : '',
-      contact_id: contact ? String(contact.id) : '',
-      stage,
-      value: deal ? amountInput(deal.value) : '',
-      probability: String(deal?.probability ?? USUAL_PROBABILITY[stage]),
-      close_date: deal ? date(deal.close_date) : '',
-    },
+    defaultValues: initialValues(deal, defaults),
   })
-  const { control, register, setValue, watch, formState: { errors } } = form
+  const {
+    control,
+    register,
+    getValues,
+    setValue,
+    formState: { errors },
+  } = form
 
   // Envoyée seulement si elle est tapée après le choix de l'étape ; sinon le backend décide.
-  const typedProbability = useRef(false)
+  const [typedProbability, setTypedProbability] = useState(false)
 
-  const contacts = useQuery({ queryKey: ['contacts'], queryFn: ({ signal }) => api.contacts(signal) }).data
-  const organizationId = watch('organization_id')
-  const colleagues: Link[] = (contacts ?? []).filter((c) => String(c.organization?.id) === organizationId)
+  const contacts = useQuery({
+    queryKey: ['contacts'],
+    queryFn: ({ signal }) => api.contacts(signal),
+  }).data
+  const organizationId = useWatch({ control, name: 'organization_id' })
+  const colleagues: Link[] = (contacts ?? []).filter(
+    (c) => String(c.organization?.id) === organizationId,
+  )
   // Un contact parti ailleurs reste proposé tant que l'organisation ne change pas.
   const keepsContact = contact && organizationId === String(organization?.id)
   if (keepsContact && !colleagues.some((c) => c.id === contact.id)) colleagues.push(contact)
 
   function changeOrganization(next: string) {
     setValue('organization_id', next, { shouldValidate: Boolean(errors.organization_id) })
-    const chosen = contacts?.find((c) => String(c.id) === watch('contact_id'))
+    const chosen = contacts?.find((c) => String(c.id) === getValues('contact_id'))
     if (String(chosen?.organization?.id) !== next) setValue('contact_id', '')
   }
 
@@ -73,7 +107,7 @@ export function DealForm({ deal, defaults = {}, onClose }: Props) {
     setValue('stage', next)
     const usual = deal && next === deal.stage ? deal.probability : USUAL_PROBABILITY[next]
     setValue('probability', String(usual), { shouldValidate: Boolean(errors.probability) })
-    typedProbability.current = false
+    setTypedProbability(false)
   }
 
   return (
@@ -88,7 +122,7 @@ export function DealForm({ deal, defaults = {}, onClose }: Props) {
           stage: values.stage,
           value: parseAmount(values.value)!,
           close_date: parseDate(values.close_date)!,
-          ...(typedProbability.current && { probability: parsePercent(values.probability)! }),
+          ...(typedProbability && { probability: parsePercent(values.probability)! }),
         })
       }
       saved="Affaire enregistrée"
@@ -99,7 +133,14 @@ export function DealForm({ deal, defaults = {}, onClose }: Props) {
         control={control}
         name="organization_id"
         render={({ field: { ref, value } }) => (
-          <OrganizationPicker ref={ref} label="Organisation" current={organization} value={value} onChange={changeOrganization} error={errors.organization_id?.message} />
+          <OrganizationPicker
+            ref={ref}
+            label="Organisation"
+            current={organization}
+            value={value}
+            onChange={changeOrganization}
+            error={errors.organization_id?.message}
+          />
         )}
       />
       <Controller
@@ -123,7 +164,13 @@ export function DealForm({ deal, defaults = {}, onClose }: Props) {
         control={control}
         name="value"
         render={({ field: { ref, value, onChange } }) => (
-          <MoneyInput ref={ref} label="Valeur" value={value} onChange={onChange} error={errors.value?.message} />
+          <MoneyInput
+            ref={ref}
+            label="Valeur"
+            value={value}
+            onChange={onChange}
+            error={errors.value?.message}
+          />
         )}
       />
       <div className="pair">
@@ -131,7 +178,14 @@ export function DealForm({ deal, defaults = {}, onClose }: Props) {
           control={control}
           name="stage"
           render={({ field: { ref, value } }) => (
-            <SelectField ref={ref} label="Étape" options={optionsFrom(STAGES, STAGE_LABELS)} value={value} onChange={(next) => next && changeStage(next)} error={errors.stage?.message} />
+            <SelectField
+              ref={ref}
+              label="Étape"
+              options={optionsFrom(STAGES, STAGE_LABELS)}
+              value={value}
+              onChange={(next) => next && changeStage(next)}
+              error={errors.stage?.message}
+            />
           )}
         />
         <TextField
@@ -140,14 +194,22 @@ export function DealForm({ deal, defaults = {}, onClose }: Props) {
           unit="%"
           inputMode="numeric"
           error={errors.probability?.message}
-          {...register('probability', { onChange: () => { typedProbability.current = true } })}
+          {...register('probability', {
+            onChange: () => setTypedProbability(true),
+          })}
         />
       </div>
       <Controller
         control={control}
         name="close_date"
         render={({ field: { ref, value, onChange } }) => (
-          <DateInput ref={ref} label="Date de clôture" value={value} onChange={onChange} error={errors.close_date?.message} />
+          <DateInput
+            ref={ref}
+            label="Date de clôture"
+            value={value}
+            onChange={onChange}
+            error={errors.close_date?.message}
+          />
         )}
       />
     </FormSheet>

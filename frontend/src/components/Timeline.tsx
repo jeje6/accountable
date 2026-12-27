@@ -29,14 +29,28 @@ export function useFollowUp() {
 }
 
 /** Le contact et l'affaire d'une activité, en liens. */
-export function ActivityLinks({ activity, hide }: { activity: Activity; hide?: 'contact' | 'deal' }) {
+export function ActivityLinks({
+  activity,
+  hide,
+}: {
+  activity: Activity
+  hide?: 'contact' | 'deal'
+}) {
   const contact = hide !== 'contact' && activity.contact
   const deal = hide !== 'deal' && activity.deal
   return (
     <>
-      {contact && <Link className="link" to={`/contacts/${contact.id}`}>{contact.name}</Link>}
+      {contact && (
+        <Link className="link" to={`/contacts/${contact.id}`}>
+          {contact.name}
+        </Link>
+      )}
       {contact && deal && ', '}
-      {deal && <Link className="link" to={`/affaires/${deal.id}`}>{deal.name}</Link>}
+      {deal && (
+        <Link className="link" to={`/affaires/${deal.id}`}>
+          {deal.name}
+        </Link>
+      )}
     </>
   )
 }
@@ -62,7 +76,13 @@ export function Timeline({ activities, on, onEdit, onDelete }: Props) {
             <ActivityIcon type={activity.type} />
             <div className="body">
               <p className="text">{activity.description}</p>
-              {linked && <p className="meta"><span><ActivityLinks activity={activity} hide={on} /></span></p>}
+              {linked && (
+                <p className="meta">
+                  <span>
+                    <ActivityLinks activity={activity} hide={on} />
+                  </span>
+                </p>
+              )}
               {status && activity.follow_up_date && (
                 <label className="follow">
                   <input
@@ -70,21 +90,39 @@ export function Timeline({ activities, on, onEdit, onDelete }: Props) {
                     className="check"
                     checked={activity.follow_up_done}
                     disabled={followUp.isPending}
-                    onChange={(event) => followUp.mutate({ id: activity.id, done: event.target.checked })}
+                    onChange={(event) =>
+                      followUp.mutate({ id: activity.id, done: event.target.checked })
+                    }
                   />
                   Relance du <span className="num">{date(activity.follow_up_date)}</span>
-                  <span className={status === 'overdue' ? 'badge late' : 'badge soft'}>{FOLLOW_UP_LABELS[status]}</span>
+                  <span className={status === 'overdue' ? 'badge late' : 'badge soft'}>
+                    {FOLLOW_UP_LABELS[status]}
+                  </span>
                 </label>
               )}
             </div>
-            <time className="num when muted" dateTime={activity.occurred_at}>{dateTime(activity.occurred_at)}</time>
+            <time className="num when muted" dateTime={activity.occurred_at}>
+              {dateTime(activity.occurred_at)}
+            </time>
             <div className="row-actions">
               {activity.type !== 'stage_change' && (
                 <>
-                  <button type="button" className="icon-btn" title="Modifier" aria-label={`Modifier l’activité ${activity.description}`} onClick={() => onEdit(activity)}>
+                  <button
+                    type="button"
+                    className="icon-btn"
+                    title="Modifier"
+                    aria-label={`Modifier l’activité ${activity.description}`}
+                    onClick={() => onEdit(activity)}
+                  >
                     <Pencil size={16} aria-hidden />
                   </button>
-                  <button type="button" className="icon-btn danger" title="Supprimer" aria-label={`Supprimer l’activité ${activity.description}`} onClick={() => onDelete(activity)}>
+                  <button
+                    type="button"
+                    className="icon-btn danger"
+                    title="Supprimer"
+                    aria-label={`Supprimer l’activité ${activity.description}`}
+                    onClick={() => onDelete(activity)}
+                  >
                     <Trash2 size={16} aria-hidden />
                   </button>
                 </>

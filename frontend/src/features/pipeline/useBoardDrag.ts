@@ -43,7 +43,9 @@ export function useBoardDrag(board: Pipeline) {
     setState(next)
   }
 
-  const deals = new Map<UniqueIdentifier, Deal>(board.stages.flatMap((c) => c.deals).map((d) => [d.id, d]))
+  const deals = new Map<UniqueIdentifier, Deal>(
+    board.stages.flatMap((c) => c.deals).map((d) => [d.id, d]),
+  )
 
   /** D'abord la colonne sous le pointeur, puis la carte la plus proche dans cette colonne. */
   const collisionDetection: CollisionDetection = (args) => {
@@ -98,7 +100,9 @@ export function useBoardDrag(board: Pipeline) {
   function onDragStart({ active }: DragStartEvent) {
     unlock.current = lockPipeline()
     void queryClient.cancelQueries({ queryKey: ['pipeline'] })
-    setItems(Object.fromEntries(board.stages.map((c) => [c.stage, c.deals.map((d) => d.id)])) as Items)
+    setItems(
+      Object.fromEntries(board.stages.map((c) => [c.stage, c.deals.map((d) => d.id)])) as Items,
+    )
     setActiveId(active.id as number)
   }
 
@@ -112,7 +116,11 @@ export function useBoardDrag(board: Pipeline) {
     const position = now[to].indexOf(over.id as number)
     const top = active.rect.current.translated?.top ?? 0
     const index = position < 0 ? now[to].length : position + (top > over.rect.top + 1 ? 1 : 0)
-    setItems({ ...now, [from]: now[from].filter((other) => other !== id), [to]: now[to].toSpliced(index, 0, id) })
+    setItems({
+      ...now,
+      [from]: now[from].filter((other) => other !== id),
+      [to]: now[to].toSpliced(index, 0, id),
+    })
   }
 
   function finish() {
@@ -153,7 +161,8 @@ export function useBoardDrag(board: Pipeline) {
       const place = where(active.id, over?.id)
       return place ? `${name(active.id)} est ${place}.` : `${name(active.id)} est hors du tableau.`
     },
-    onDragEnd: ({ active, over }) => (over ? `${name(active.id)} est déposée.` : `${name(active.id)} est revenue à sa place.`),
+    onDragEnd: ({ active, over }) =>
+      over ? `${name(active.id)} est déposée.` : `${name(active.id)} est revenue à sa place.`,
     onDragCancel: ({ active }) => `Déplacement annulé. ${name(active.id)} est revenue à sa place.`,
   }
 
@@ -163,12 +172,20 @@ export function useBoardDrag(board: Pipeline) {
         ? items[stage].flatMap((id) => deals.get(id) ?? [])
         : board.stages.find((c) => c.stage === stage)!.deals,
     active: activeId === null ? undefined : deals.get(activeId),
-    context: { sensors, collisionDetection, onDragStart, onDragOver, onDragEnd, onDragCancel: finish, accessibility: {
-      announcements,
-      screenReaderInstructions: {
-        draggable:
-          'Appuyez sur Espace pour soulever la carte, déplacez-la avec les flèches, puis appuyez de nouveau sur Espace pour la déposer. Échap annule. Entrée ouvre l’affaire.',
+    context: {
+      sensors,
+      collisionDetection,
+      onDragStart,
+      onDragOver,
+      onDragEnd,
+      onDragCancel: finish,
+      accessibility: {
+        announcements,
+        screenReaderInstructions: {
+          draggable:
+            'Appuyez sur Espace pour soulever la carte, déplacez-la avec les flèches, puis appuyez de nouveau sur Espace pour la déposer. Échap annule. Entrée ouvre l’affaire.',
+        },
       },
-    } },
+    },
   }
 }

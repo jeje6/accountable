@@ -157,7 +157,12 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(method: string, path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
+async function request<T>(
+  method: string,
+  path: string,
+  body?: unknown,
+  signal?: AbortSignal,
+): Promise<T> {
   let response: Response
   try {
     response = await fetch(`/api${path}`, {
@@ -189,13 +194,15 @@ export type RecordKind = 'organizations' | 'contacts' | 'deals' | 'activities'
 
 export const api = {
   organizations: (signal?: AbortSignal) => get<Organization[]>('/organizations', signal),
-  organization: (id: number, signal?: AbortSignal) => get<OrganizationDetail>(`/organizations/${id}`, signal),
+  organization: (id: number, signal?: AbortSignal) =>
+    get<OrganizationDetail>(`/organizations/${id}`, signal),
   saveOrganization: (id: number | undefined, input: OrganizationInput) =>
     save<OrganizationDetail>('/organizations', id, input),
 
   contacts: (signal?: AbortSignal) => get<Contact[]>('/contacts', signal),
   contact: (id: number, signal?: AbortSignal) => get<ContactDetail>(`/contacts/${id}`, signal),
-  saveContact: (id: number | undefined, input: ContactInput) => save<ContactDetail>('/contacts', id, input),
+  saveContact: (id: number | undefined, input: ContactInput) =>
+    save<ContactDetail>('/contacts', id, input),
 
   deals: (signal?: AbortSignal) => get<Deal[]>('/deals', signal),
   deal: (id: number, signal?: AbortSignal) => get<DealDetail>(`/deals/${id}`, signal),
@@ -203,7 +210,8 @@ export const api = {
   moveDeal: (id: number, stage: Stage, index: number) =>
     request<Pipeline>('POST', `/deals/${id}/move`, { stage, index }),
 
-  saveActivity: (id: number | undefined, input: ActivityInput) => save<Activity>('/activities', id, input),
+  saveActivity: (id: number | undefined, input: ActivityInput) =>
+    save<Activity>('/activities', id, input),
   setFollowUp: (id: number, done: boolean) =>
     request<Activity>('PATCH', `/activities/${id}/follow-up`, { done }),
 

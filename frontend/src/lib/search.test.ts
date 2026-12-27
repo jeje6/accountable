@@ -8,7 +8,9 @@ test('ignore la casse et les accents', () => {
 })
 
 test('cherche chaque mot dans toutes les colonnes', () => {
-  expect(matches('lambert plateforme', ['Plateforme de commandes', null, 'Épicerie Lambert'])).toBe(true)
+  expect(matches('lambert plateforme', ['Plateforme de commandes', null, 'Épicerie Lambert'])).toBe(
+    true,
+  )
   expect(matches('lambert absent', ['Plateforme de commandes', 'Épicerie Lambert'])).toBe(false)
 })
 

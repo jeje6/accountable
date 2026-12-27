@@ -25,7 +25,10 @@ export function parseDateTime(text: string): Date | null {
 
 /** « 1 234,56 », « 1234.56 » ou « 1 234,56 $US » → 1234.56 */
 export function parseAmount(text: string): number | null {
-  const compact = text.replace(/\s/g, '').replace(/\$(US)?$/i, '').replace(',', '.')
+  const compact = text
+    .replace(/\s/g, '')
+    .replace(/\$(US)?$/i, '')
+    .replace(',', '.')
   return /^\d{1,9}(\.\d{1,2})?$/.test(compact) ? Number(compact) : null
 }
 
