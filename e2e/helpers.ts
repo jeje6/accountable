@@ -96,3 +96,22 @@ export async function box(locator: Locator) {
   expect(result).not.toBeNull()
   return result!
 }
+
+/** Une page de chaque sorte. */
+export const PAGES = ['/', '/organisations', '/contacts', '/affaires', '/pipeline', '/organisations/5', '/contacts/14', '/affaires/1']
+
+/** Ce qui sort de l'écran, hors des zones faites pour défiler de côté. */
+export const offScreen = (page: Page) =>
+  page.evaluate(() => {
+    const scrolls = (element: Element | null): boolean =>
+      !!element && element !== document.body && (/auto|scroll/.test(getComputedStyle(element).overflowX) || scrolls(element.parentElement))
+    const width = document.documentElement.clientWidth
+    const out = [...document.querySelectorAll('#root *')].filter((e) => {
+      const box = e.getBoundingClientRect()
+      return box.width > 0 && !e.closest('.sr-only, svg') && (box.right > width + 1 || box.left < -1) && !scrolls(e.parentElement)
+    })
+    return [
+      ...out.map((e) => `${e.tagName}.${e.className}`),
+      ...(document.documentElement.scrollWidth > width ? [`page de ${document.documentElement.scrollWidth} px`] : []),
+    ]
+  })

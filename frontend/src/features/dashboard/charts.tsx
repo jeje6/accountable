@@ -107,7 +107,7 @@ export function RevenueChart({ months }: { months: MonthPoint[] }) {
               <stop offset="1" stopColor="var(--sea-green)" stopOpacity={0} />
             </linearGradient>
           </defs>
-          <CartesianGrid vertical={false} stroke="rgba(7,59,76,.09)" />
+          <CartesianGrid vertical={false} stroke="var(--chart-grid)" />
           <YAxis
             {...COMMON}
             width={70}
@@ -128,7 +128,7 @@ export function RevenueChart({ months }: { months: MonthPoint[] }) {
           />
           <Tooltip
             isAnimationActive={false}
-            cursor={{ stroke: 'rgba(7,59,76,.3)' }}
+            cursor={{ stroke: 'var(--chart-cursor)' }}
             content={<Tip text={(m) => money(m.value)} />}
           />
           <Area
@@ -140,7 +140,12 @@ export function RevenueChart({ months }: { months: MonthPoint[] }) {
             fill="url(#revenue-fill)"
             fillOpacity={1}
             isAnimationActive={false}
-            activeDot={{ r: 5, fill: 'var(--sea-green-text)', stroke: '#fff', strokeWidth: 2 }}
+            activeDot={{
+              r: 5,
+              fill: 'var(--sea-green-text)',
+              stroke: 'var(--panel)',
+              strokeWidth: 2,
+            }}
             dot={({ cx, cy, index }) =>
               index === last ? (
                 <g key="last">
@@ -149,7 +154,7 @@ export function RevenueChart({ months }: { months: MonthPoint[] }) {
                     cy={cy}
                     r={6}
                     fill="var(--sea-green-text)"
-                    stroke="#fff"
+                    stroke="var(--panel)"
                     strokeWidth={2.5}
                   />
                   <text
@@ -194,7 +199,7 @@ export function WonDealsChart({ months }: { months: MonthPoint[] }) {
           barCategoryGap={3}
           margin={{ top: 26, right: 20, bottom: 0, left: 0 }}
         >
-          <CartesianGrid vertical={false} stroke="rgba(7,59,76,.09)" />
+          <CartesianGrid vertical={false} stroke="var(--chart-grid)" />
           <YAxis {...COMMON} width={24} ticks={ticks} domain={[0, ticks[ticks.length - 1]]} />
           <XAxis
             {...COMMON}

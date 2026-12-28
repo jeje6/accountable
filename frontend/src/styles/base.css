@@ -98,6 +98,8 @@ svg {
   inset: 0 auto 0 0;
   width: var(--sidebar);
   padding: 28px 16px;
+  display: flex;
+  flex-direction: column;
 }
 .wordmark {
   font-size: 21px;
@@ -123,7 +125,20 @@ svg {
 }
 .sidebar nav a.active {
   background: var(--sea-green);
+  color: var(--on-bright);
   font-weight: 600;
+}
+.theme-toggle {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-top: auto;
+  padding: 10px 12px;
+  border-radius: 99px;
+  font-weight: 500;
+}
+.theme-toggle:hover {
+  background: var(--tint);
 }
 .main {
   margin-left: var(--sidebar);
@@ -193,7 +208,7 @@ svg {
   padding: 10px 16px;
   border-radius: 10px;
   font: 600 14px/1.45 var(--sans);
-  color: var(--ink);
+  color: var(--on-bright);
   text-decoration: none;
   white-space: nowrap;
   background: var(--sea-green);
@@ -202,17 +217,18 @@ svg {
   background: var(--sea-green-hover);
 }
 .btn.quiet {
-  background: rgba(7, 59, 76, 0.08);
+  background: var(--quiet);
+  color: var(--ink);
 }
 .btn.quiet:hover {
-  background: rgba(7, 59, 76, 0.14);
+  background: var(--quiet-hover);
 }
 .btn.danger {
   background: var(--raspberry);
-  color: #fff;
+  color: var(--on-deep);
 }
 .btn.danger:hover {
-  background: #dc3a61;
+  background: var(--raspberry-hover);
 }
 .btn.small {
   padding: 7px 12px;
@@ -232,7 +248,7 @@ svg {
   flex: none;
 }
 .icon-btn:hover {
-  background: rgba(7, 59, 76, 0.1);
+  background: var(--icon-hover);
 }
 .icon-btn.danger:hover {
   background: var(--raspberry-tint);
@@ -251,7 +267,7 @@ svg {
 }
 .badge.late {
   background: var(--raspberry);
-  color: #fff;
+  color: var(--on-deep);
   font-weight: 700;
   padding: 4px 7px;
   word-spacing: 0.14em;
@@ -262,13 +278,15 @@ svg {
 }
 .badge.lead {
   background: var(--cerulean);
-  color: #fff;
+  color: var(--on-deep);
 }
 .badge.qualified {
   background: var(--marigold);
+  color: var(--on-bright);
 }
 .badge.customer {
   background: var(--sea-green);
+  color: var(--on-bright);
 }
 .badge.soft {
   background: var(--tint);
@@ -313,6 +331,7 @@ svg {
 }
 .segments button[data-state='on'] {
   background: var(--sea-green);
+  color: var(--on-bright);
   font-weight: 600;
 }
 .table-wrap {
@@ -421,11 +440,11 @@ td a.name:hover {
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(7, 59, 76, 0.18);
+  background: var(--overlay);
   z-index: 20;
 }
 .overlay.strong {
-  background: rgba(7, 59, 76, 0.42);
+  background: var(--overlay-strong);
   z-index: 40;
 }
 .sheet {
@@ -434,7 +453,7 @@ td a.name:hover {
   width: min(480px, 100%);
   background: var(--panel);
   z-index: 21;
-  box-shadow: -8px 0 40px rgba(7, 59, 76, 0.18);
+  box-shadow: var(--shadow-sheet);
   display: flex;
   flex-direction: column;
 }
@@ -478,7 +497,7 @@ td a.name:hover {
   background: var(--panel);
   border-radius: 16px;
   padding: 24px;
-  box-shadow: 0 20px 60px rgba(7, 59, 76, 0.28);
+  box-shadow: var(--shadow-dialog);
 }
 .dialog h2 {
   font-size: 18px;
@@ -504,11 +523,11 @@ td a.name:hover {
   display: flex;
   align-items: center;
   gap: 10px;
-  background: var(--ink);
-  color: #fff;
+  background: var(--message);
+  color: var(--on-deep);
   border-radius: 10px;
   padding: 12px 16px;
-  box-shadow: 0 8px 30px rgba(7, 59, 76, 0.3);
+  box-shadow: var(--shadow-message);
   font-weight: 500;
   max-width: 420px;
 }
@@ -516,10 +535,10 @@ td a.name:hover {
   color: var(--sea-green);
 }
 .toast.error {
-  background: var(--raspberry-text);
+  background: var(--message-error);
 }
 .toast.error svg {
-  color: #fff;
+  color: var(--on-deep);
 }
 
 /* Champs */
@@ -577,7 +596,7 @@ textarea.input {
   opacity: 1;
 }
 .input:hover {
-  border-color: rgba(7, 59, 76, 0.2);
+  border-color: var(--field-outline);
 }
 .input:focus-visible {
   outline: 2px solid var(--cerulean);
@@ -615,9 +634,9 @@ textarea.input {
   color: var(--ink-muted);
 }
 .options {
-  background: var(--panel);
+  background: var(--raised);
   border-radius: 10px;
-  box-shadow: 0 8px 40px rgba(7, 59, 76, 0.24);
+  box-shadow: var(--shadow-menu);
   padding: 6px;
   z-index: 50;
   max-height: min(320px, var(--radix-select-content-available-height));
@@ -650,7 +669,7 @@ textarea.input {
   margin: 0;
   flex: none;
   cursor: pointer;
-  border: 2px solid rgba(7, 59, 76, 0.5);
+  border: 2px solid var(--check-outline);
   border-radius: 5px;
   display: grid;
   place-items: center;
@@ -663,7 +682,7 @@ textarea.input {
   content: '';
   width: 9px;
   height: 5px;
-  border: solid var(--ink);
+  border: solid var(--on-bright);
   border-width: 0 0 2px 2px;
   transform: translateY(-1px) rotate(-45deg);
 }
@@ -713,6 +732,7 @@ textarea.input {
 }
 .act-icon.stage_change {
   background: var(--sea-green);
+  color: var(--on-bright);
 }
 .timeline {
   display: grid;
@@ -787,6 +807,14 @@ textarea.input {
     font-size: 11px;
     line-height: 1.2;
     text-align: center;
+  }
+  .theme-toggle {
+    justify-content: center;
+    padding: 12px 4px;
+    border-radius: 14px;
+  }
+  .theme-toggle span {
+    display: none;
   }
   .main {
     padding-right: 24px;
@@ -914,7 +942,8 @@ textarea.input {
     font-size: 24px;
   }
   .sidebar {
-    position: static;
+    position: relative;
+    inset: auto;
     width: auto;
     padding: 16px 16px 0;
     overflow: visible;
@@ -932,8 +961,8 @@ textarea.input {
     padding: 5px 4px calc(5px + env(safe-area-inset-bottom));
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 2px;
-    background: var(--panel);
-    box-shadow: 0 -4px 16px rgba(7, 59, 76, 0.1);
+    background: var(--raised);
+    box-shadow: var(--shadow-tabs);
   }
   .sidebar nav a {
     justify-content: center;
@@ -943,6 +972,16 @@ textarea.input {
   }
   .sidebar nav .rest {
     display: none;
+  }
+  /* Assez grand pour un doigt, centré sur le nom de l'application, sans grandir sa ligne :
+     le pipeline compte sur ses 42 px. */
+  .theme-toggle {
+    position: absolute;
+    top: 9px;
+    right: 5px;
+    width: 40px;
+    height: 40px;
+    padding: 0;
   }
   .main {
     padding: 12px 16px calc(var(--tabs) + 24px);

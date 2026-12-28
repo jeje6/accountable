@@ -1,6 +1,6 @@
 # Status
 
-Everything in `docs/spec.md` is built: dashboard, organizations, contacts, deals, pipeline, timelines and follow-ups, all in French.
+Everything in `docs/spec.md` is built: dashboard, organizations, contacts, deals, pipeline, timelines and follow-ups, all in French, with a light mode and a dark mode.
 
 ## Run it
 
@@ -40,4 +40,6 @@ The end-to-end tests need Google Chrome: `npx playwright install chrome` (asks f
 
 - The layout adapts from 360 px wide up. The breakpoints are 1 279, 1 139, 1 023 and 767 px, at the end of `base.css`, `dashboard.css` and `pipeline.css`.
 - The monthly charts use the close date, and winning a deal does not change it. A deal won today with a close date next month shows in the charts next month.
+- The light or dark choice is kept in the browser, in `localStorage` under `accountable-theme`, not in the database: `npm run seed` leaves it alone, and each browser has its own.
+- Every color is in `frontend/src/styles/tokens.css`, for both modes, and a unit test fails if one is written anywhere else. `index.html` loads that file itself, with a short script that sets the saved mode, so a page opened in dark mode never flashes white.
 - There is no migration tool: a change to the tables means reseeding, which loses what was entered. Add migrations before anyone keeps real data.

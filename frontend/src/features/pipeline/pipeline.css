@@ -68,6 +68,9 @@
   height: 28px;
   margin-right: -6px;
 }
+.column header .icon-btn:hover {
+  background: var(--on-block-hover);
+}
 .column header .icon-btn:focus-visible {
   outline-color: currentColor;
 }
@@ -103,7 +106,7 @@
 }
 .cards::-webkit-scrollbar-thumb,
 .follow-list::-webkit-scrollbar-thumb {
-  background: rgba(7, 59, 76, 0.22);
+  background: var(--scrollbar);
   border-radius: 9px;
   border: 2px solid transparent;
   background-clip: padding-box;
@@ -122,9 +125,12 @@
   touch-action: manipulation;
 }
 .card:hover {
-  box-shadow:
-    0 2px 4px rgba(7, 59, 76, 0.1),
-    0 8px 20px rgba(7, 59, 76, 0.1);
+  box-shadow: var(--shadow-card);
+}
+/* Avant .is-late : une affaire en retard garde son fond, même soulevée. */
+.card:hover,
+.card.lifted {
+  background: var(--card-raised);
 }
 .card.is-late {
   background: var(--raspberry-tint);
@@ -137,7 +143,7 @@
 }
 .card.lifted {
   cursor: grabbing;
-  box-shadow: 0 10px 30px rgba(7, 59, 76, 0.28);
+  box-shadow: var(--shadow-lifted);
 }
 .card .name {
   font-weight: 600;

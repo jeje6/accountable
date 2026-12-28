@@ -1,26 +1,61 @@
 /* Couleurs, typographie et espacements : section 6 de docs/spec.md. */
 :root {
+  color-scheme: light;
+  /* Ici et pas seulement sur body : index.html charge ce fichier avant la première image. */
+  background: var(--bg);
+
   --bg: #f0f4f5;
   --panel: #ffffff;
+  --raised: #ffffff;
+  --card-raised: #f0f4f5;
   --ink: #073b4c;
   /* 72 % au lieu de 65 % : contraste AA du petit texte sur --bg. */
   --ink-muted: rgba(7, 59, 76, 0.72);
   --ink-faint: rgba(7, 59, 76, 0.13);
   --tint: rgba(7, 59, 76, 0.06);
-
-  --sea-green: #06d6a0;
-  --sea-green-hover: #05c593;
-  /* Un peu plus foncé que dans la spec (#048A67) : contraste AA avec le blanc. */
   --sea-green-text: #048563;
-  --marigold: #ffc145;
   --marigold-text: #a36a00;
-  --coral: #f78c6b;
-  --cerulean: #118ab2;
   --cerulean-text: #0d6f90;
-  --raspberry: #ef476f;
   --raspberry-text: #c4244c;
   --raspberry-tint: #fde8ed;
+  --raspberry-tint-hover: #fbdde4;
+
+  --quiet: rgba(7, 59, 76, 0.08);
+  --quiet-hover: rgba(7, 59, 76, 0.14);
+  --icon-hover: rgba(7, 59, 76, 0.1);
+  --field-outline: rgba(7, 59, 76, 0.2);
+  --check-outline: rgba(7, 59, 76, 0.5);
+  --scrollbar: rgba(7, 59, 76, 0.22);
+  --chart-grid: rgba(7, 59, 76, 0.09);
+  --chart-cursor: rgba(7, 59, 76, 0.3);
+  --overlay: rgba(7, 59, 76, 0.18);
+  --overlay-strong: rgba(7, 59, 76, 0.42);
+
+  --shadow: 0 1px 2px rgba(7, 59, 76, 0.06), 0 4px 12px rgba(7, 59, 76, 0.04);
+  --shadow-card: 0 2px 4px rgba(7, 59, 76, 0.1), 0 8px 20px rgba(7, 59, 76, 0.1);
+  --shadow-lifted: 0 10px 30px rgba(7, 59, 76, 0.28);
+  --shadow-tabs: 0 -4px 16px rgba(7, 59, 76, 0.1);
+  --shadow-sheet: -8px 0 40px rgba(7, 59, 76, 0.18);
+  --shadow-dialog: 0 20px 60px rgba(7, 59, 76, 0.28);
+  --shadow-menu: 0 8px 40px rgba(7, 59, 76, 0.24);
+  --shadow-message: 0 8px 30px rgba(7, 59, 76, 0.3);
+
+  /* Les mêmes dans les deux modes. */
+  --sea-green: #06d6a0;
+  --sea-green-hover: #05c593;
+  --marigold: #ffc145;
+  --coral: #f78c6b;
+  --cerulean: #118ab2;
+  --negotiation: #048563;
+  --raspberry: #ef476f;
+  --raspberry-hover: #dc3a61;
   --lost: #9cb1b7;
+  --message: #073b4c;
+  --message-error: #c4244c;
+  /* Le texte posé sur ces aplats : foncé sur les couleurs vives, blanc sur les autres. */
+  --on-bright: #073b4c;
+  --on-deep: #ffffff;
+  --on-block-hover: rgba(7, 59, 76, 0.1);
 
   --sans: 'Instrument Sans', system-ui, sans-serif;
   --serif: 'Instrument Serif', Georgia, serif;
@@ -28,32 +63,72 @@
 
   --gap: 16px;
   --radius: 12px;
-  --shadow: 0 1px 2px rgba(7, 59, 76, 0.06), 0 4px 12px rgba(7, 59, 76, 0.04);
   --sidebar: 240px;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: #04232e;
+  --panel: #000000;
+  --raised: #062f3d;
+  --card-raised: #073b4c;
+  --ink: #cdd8db;
+  --ink-muted: rgba(205, 216, 219, 0.72);
+  /* 18 % : au-delà, le petit texte des fiches survolées passe sous 4,5:1. */
+  --ink-faint: rgba(205, 216, 219, 0.18);
+  --tint: rgba(205, 216, 219, 0.1);
+  --sea-green-text: #3fe0b5;
+  --marigold-text: #ffd07a;
+  --cerulean-text: #5fbedd;
+  --raspberry-text: #ff8fa8;
+  --raspberry-tint: #3a1320;
+  --raspberry-tint-hover: #4a1829;
+
+  --quiet: rgba(205, 216, 219, 0.14);
+  --quiet-hover: rgba(205, 216, 219, 0.22);
+  --icon-hover: rgba(205, 216, 219, 0.16);
+  --field-outline: rgba(205, 216, 219, 0.3);
+  --check-outline: rgba(205, 216, 219, 0.55);
+  --scrollbar: rgba(205, 216, 219, 0.3);
+  --chart-grid: rgba(205, 216, 219, 0.15);
+  --chart-cursor: rgba(205, 216, 219, 0.4);
+  --overlay: rgba(7, 59, 76, 0.6);
+  --overlay-strong: rgba(7, 59, 76, 0.6);
+
+  /* Une ombre se voit à peine ici : ce sont les fonds qui séparent les surfaces. */
+  --shadow: none;
+  --shadow-card: none;
+  --shadow-lifted: 0 10px 30px rgba(0, 0, 0, 0.5);
+  --shadow-tabs: 0 -4px 16px rgba(0, 0, 0, 0.4);
+  --shadow-sheet: -8px 0 40px rgba(0, 0, 0, 0.4);
+  --shadow-dialog: 0 20px 60px rgba(0, 0, 0, 0.5);
+  --shadow-menu: 0 8px 40px rgba(0, 0, 0, 0.5);
+  --shadow-message: 0 8px 30px rgba(0, 0, 0, 0.5);
 }
 
 /* Couleur d'une étape et du texte posé dessus : tableau, entonnoir, graphiques. */
 [data-stage='new'] {
   --stage: var(--cerulean);
-  --on-stage: #fff;
+  --on-stage: var(--on-deep);
 }
 [data-stage='qualified'] {
   --stage: var(--marigold);
-  --on-stage: var(--ink);
+  --on-stage: var(--on-bright);
 }
 [data-stage='proposal'] {
   --stage: var(--coral);
-  --on-stage: var(--ink);
+  --on-stage: var(--on-bright);
 }
 [data-stage='negotiation'] {
-  --stage: var(--sea-green-text);
-  --on-stage: #fff;
+  --stage: var(--negotiation);
+  --on-stage: var(--on-deep);
 }
 [data-stage='won'] {
   --stage: var(--sea-green);
-  --on-stage: var(--ink);
+  --on-stage: var(--on-bright);
 }
 [data-stage='lost'] {
   --stage: var(--lost);
-  --on-stage: var(--ink);
+  --on-stage: var(--on-bright);
 }

@@ -390,10 +390,11 @@ The brand guidelines, in `.claude/skills/brand/`, take priority over general des
 |---|---|---|---|
 | `--bg` | `#F0F4F5` | `#04232E` | page background, pipeline cards, form fields |
 | `--panel` | `#FFFFFF` | `#000000` | panels, cards, sheets, dialogs |
-| `--raised` | `#FFFFFF` | `#062F3D` | menus that open over a panel |
+| `--raised` | `#FFFFFF` | `#062F3D` | menus that open over a panel, the tab bar on phones |
+| `--card-raised` | `#F0F4F5` | `#073B4C` Midnight | a pipeline card on hover or being dragged |
 | `--ink` | `#073B4C` Midnight | `#CDD8DB` Sea Mist | text |
 | `--ink-muted` | Midnight at 72 % | Sea Mist at 72 % | secondary text |
-| `--ink-faint` | Midnight at 13 % | Sea Mist at 20 % | track of the probability bar |
+| `--ink-faint` | Midnight at 13 % | Sea Mist at 18 % | track of the probability bar, table cards on hover on narrow screens |
 | `--tint` | Midnight at 6 % | Sea Mist at 10 % | hover, neutral badges |
 | `--sea-green-text` | `#048563` | `#3FE0B5` | Sea Green as text, the revenue line |
 | `--marigold-text` | `#A36A00` | `#FFD07A` | Marigold as text |
@@ -402,7 +403,7 @@ The brand guidelines, in `.claude/skills/brand/`, take priority over general des
 | `--raspberry-tint` | `#FDE8ED` | `#3A1320` | background of late cards, overdue counts and form errors |
 | `--raspberry-tint-hover` | `#FBDDE4` | `#4A1829` | the same on hover |
 
-The other faint shades (quiet buttons, field outlines, checkboxes, scrollbars, chart grid lines, overlays and shadows) are tokens too: Midnight at a low opacity in light mode and Sea Mist at a low opacity in dark mode, except that overlays and shadows are described in Surfaces below.
+The other faint shades (quiet buttons, field outlines, checkboxes, scrollbars, chart grid lines, overlays and shadows) are tokens too: Midnight at a low opacity in light mode and Sea Mist at a low opacity in dark mode, except that overlays and shadows are described in Surfaces below, and that the « + » button on column headers keeps the same hover in both modes, like the header itself.
 
 **Colors that stay the same in both modes**
 
@@ -431,7 +432,7 @@ Sea Green, Marigold, Cerulean and Raspberry are never used for small text on the
 ### Surfaces
 
 - Panels: white in light mode and black in dark mode, 12 px corner radius, 20 px padding, 16 px apart, no outline, a soft shadow (`0 1px 2px rgba(7,59,76,.06), 0 4px 12px rgba(7,59,76,.04)`) in light mode.
-- In dark mode a shadow hardly shows, so surfaces are told apart by color: black panels on the `#04232E` page, and `--raised` for menus over a panel. The overlay behind a sheet or a dialog is Midnight at 60 % (in light mode, 18 % behind a sheet and 42 % behind a dialog), so the black sheet or dialog stands out from it, even over black panels.
+- In dark mode a shadow hardly shows, so surfaces are told apart by color: black panels on the `#04232E` page, `--raised` for menus over a panel and for the phone's tab bar, and `--card-raised` for a pipeline card on hover or being dragged. A late card keeps its `--raspberry-tint`. The overlay behind a sheet or a dialog is Midnight at 60 % (in light mode, 18 % behind a sheet and 42 % behind a dialog), so the black sheet or dialog stands out from it, even over black panels.
 - No border on one edge of a panel, no single line across the top of the page, and gradients only where a chart area fill needs one (the line chart's fill, very light).
 - Tables sit in a panel; rows are separated by spacing and a hover tint, not lines.
 
