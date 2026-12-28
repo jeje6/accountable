@@ -10,6 +10,7 @@ Read `docs/spec.md` first: it describes the whole product as it stands today, an
 - `docs/STATUS.md`: what's done so far, and how to run and test the app
 - `docs/REVIEW.md`: how changes are reviewed
 - `docs/STANDARDS.md`: the standards every change must follow
+- `docs/IMPROVE.md`: how to improve the harness. Follow it at Deploy, after the review fixes and before the merge
 - `docs/changes/<branch name>/`: one folder for each change, with its `intent.md` (what we want and why) and `plan.md` (how to build it)
 
 Only read the folder of the current change, the one named after the current git branch. The other folders are history, and may no longer match the product.
