@@ -1,0 +1,35 @@
+# Avant chaque commit : mise en forme des fichiers indexés, puis lint, types et secrets.
+# Pas de tests ici, pour rester rapide : npm run check les lance tous.
+pre-commit:
+  piped: true
+  jobs:
+    - name: format
+      group:
+        parallel: true
+        jobs:
+          - name: prettier
+            glob: 'frontend/**'
+            run: npx prettier --write --ignore-unknown {staged_files}
+            stage_fixed: true
+          - name: ruff-format
+            glob: 'backend/**.py'
+            run: uv run ruff format {staged_files}
+            stage_fixed: true
+    - name: checks
+      group:
+        parallel: true
+        jobs:
+          - name: eslint
+            glob: 'frontend/**.{ts,tsx}'
+            run: npx eslint --max-warnings 0 {staged_files}
+          - name: ruff
+            glob: 'backend/**.py'
+            run: uv run ruff check {staged_files}
+          # Les types se vérifient sur tout le projet : un fichier peut en casser un autre.
+          - name: tsc
+            run: npm run --silent check:types
+          - name: ty
+            run: npm run --silent check:ty
+          # Seulement ce qui part dans le commit, sans exception pour .env.
+          - name: gitleaks
+            run: gitleaks protect --staged --redact --no-banner
