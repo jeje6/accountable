@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 import { api, box, choose, expect, frenchDate, plain, row, save, seed, test, toast } from './helpers'
 
 const column = (page: Page, stage: string) => page.getByRole('region', { name: stage, exact: true })
@@ -6,10 +6,24 @@ const card = (page: Page, name: string) => page.locator('.board .card').filter({
 const names = async (page: Page, stage: string) => (await column(page, stage).locator('.card .name').allTextContents()).map(plain)
 const header = async (page: Page, stage: string) => plain(await column(page, stage).locator('header').textContent())
 
+/** La place d'une carte une fois immobile : après un déplacement, les cartes glissent encore vers la leur. */
+async function settledBox(locator: Locator) {
+  await locator.evaluate(async (element) => {
+    let last = NaN
+    for (let still = 0; still < 5; ) {
+      await new Promise(requestAnimationFrame)
+      const { top } = element.getBoundingClientRect()
+      still = top === last ? still + 1 : 0
+      last = top
+    }
+  })
+  return box(locator)
+}
+
 /** Glisse une carte à la souris jusqu'à un point, relatif au centre d'une cible. « ready » : ce qu'il faut voir avant de la lâcher. */
 async function drag(page: Page, name: string, target: { x: number; y: number }, ready?: () => Promise<void>) {
   await card(page, name).scrollIntoViewIfNeeded()
-  const from = await box(card(page, name))
+  const from = await settledBox(card(page, name))
   await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2)
   await page.mouse.down()
   await page.mouse.move(from.x + from.width / 2 + 10, from.y + from.height / 2 + 4, { steps: 2 })
@@ -21,7 +35,7 @@ async function drag(page: Page, name: string, target: { x: number; y: number }, 
 }
 
 async function near(page: Page, name: string, offset: number) {
-  const target = await box(card(page, name))
+  const target = await settledBox(card(page, name))
   return { x: target.x + target.width / 2, y: target.y + target.height / 2 + offset }
 }
 
@@ -103,7 +117,7 @@ async function dealNamed(name: string) {
 test('plusieurs déplacements rapides, dont une colonne vidée puis remplie', async ({ page }) => {
   // Chacune se pose juste avant « Équipement du site de Lyon ». Chaque réponse est ralentie : les déplacements s'enchaînent avant elle.
   await page.route('**/move', async (route) => {
-    await new Promise((done) => setTimeout(done, 250))
+    await new Promise((done) => setTimeout(done, 500))
     await route.continue()
   })
   const lost = await names(page, 'Perdu')
