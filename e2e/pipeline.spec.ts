@@ -6,8 +6,8 @@ const card = (page: Page, name: string) => page.locator('.board .card').filter({
 const names = async (page: Page, stage: string) => (await column(page, stage).locator('.card .name').allTextContents()).map(plain)
 const header = async (page: Page, stage: string) => plain(await column(page, stage).locator('header').textContent())
 
-/** Glisse une carte à la souris jusqu'à un point, relatif au centre d'une cible. */
-async function drag(page: Page, name: string, target: { x: number; y: number }) {
+/** Glisse une carte à la souris jusqu'à un point, relatif au centre d'une cible. « ready » : ce qu'il faut voir avant de la lâcher. */
+async function drag(page: Page, name: string, target: { x: number; y: number }, ready?: () => Promise<void>) {
   await card(page, name).scrollIntoViewIfNeeded()
   const from = await box(card(page, name))
   await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2)
@@ -16,6 +16,7 @@ async function drag(page: Page, name: string, target: { x: number; y: number }) 
   await page.mouse.move(target.x, target.y, { steps: 12 })
   // Une image de plus : la carte prend sa place dans la nouvelle colonne.
   await page.mouse.move(target.x + 1, target.y, { steps: 2 })
+  await ready?.()
   await page.mouse.up()
 }
 
@@ -61,7 +62,11 @@ test('vers une autre colonne, à la place choisie', async ({ page }) => {
 })
 
 test('après la dernière carte d’une colonne', async ({ page }) => {
-  await drag(page, 'Pointage mobile', await near(page, 'Suivi des livraisons', 40))
+  // La carte entre avant la dernière, puis passe après quand la colonne défile : comme à la main, on la lâche une fois à sa place.
+  const top = async (name: string) => (await box(card(page, name))).y
+  await drag(page, 'Pointage mobile', await near(page, 'Suivi des livraisons', 40), () =>
+    expect.poll(async () => (await top('Pointage mobile')) - (await top('Suivi des livraisons'))).toBeGreaterThan(0),
+  )
   await expect.poll(() => names(page, 'Négociation')).toEqual([
     'Équipement du site de Lyon', 'Plateforme de commandes', 'Licences annuelles', 'Suivi des livraisons', 'Pointage mobile',
   ])
