@@ -14,7 +14,7 @@ A small business keeps track of its customers and sales in spreadsheets, inboxes
 
 Accountable is a business management system. Today it is a complete sales CRM for one salesperson, running on their own computer. It is meant to grow into a full Business OS, including ERP. It should feel sharp, modern and professional, and be a pleasure to use.
 
-It is in French, in light mode. It is designed for laptop and desktop screens and adapts down to a phone-sized window.
+It is in French, with a light mode and a dark mode. It is designed for laptop and desktop screens and adapts down to a phone-sized window.
 
 It has five sections:
 
@@ -28,7 +28,7 @@ And four kinds of record: organizations, contacts, deals and activities. An acti
 
 ### Not in the product
 
-Sign-in and several users, dark mode, AI features, email, calendar and phone integrations, currencies other than US dollars, reports beyond the dashboard, tags and custom fields, changing the pipeline stages, import and export.
+Sign-in and several users, following the device's own dark mode setting, AI features, email, calendar and phone integrations, currencies other than US dollars, reports beyond the dashboard, tags and custom fields, changing the pipeline stages, import and export.
 
 ## 2. Requirements
 
@@ -62,7 +62,7 @@ Organizations, contacts and deals each have a table with:
 | Affaires | Nom, Organisation, Contact principal, Étape, Valeur, Probabilité, Date de clôture | Date de clôture, soonest first |
 
 - **R-TBL-7** The contacts table has a status filter above it: Tous, Prospect, Qualifié, Client, with a count on each. It combines with the search, and the counts follow the search.
-- **R-TBL-8** In the deals table, a late deal (R-DEAL-9) shows its close date in dark Raspberry (`--raspberry-text`) with a « En retard » badge.
+- **R-TBL-8** In the deals table, a late deal (R-DEAL-9) shows its close date in `--raspberry-text` with a « En retard » badge.
 
 ### 2.3 Delete rules
 
@@ -103,7 +103,7 @@ Organizations, contacts and deals each have a table with:
 - **R-PIPE-3** Each column header shows its deal count, total value and expected revenue. The board header shows total value and expected revenue of open deals only.
 - **R-PIPE-4** All totals update as soon as the card is dropped, before the server replies (optimistic update). If the server refuses, the card goes back and a message says the move failed.
 - **R-PIPE-5** Each column has a « + » button that opens the new-deal form with that stage chosen. A new deal goes to the top of its column, wherever it was added from.
-- **R-PIPE-6** Late cards stand out: a light Raspberry card background, the close date in dark Raspberry and a « En retard » badge.
+- **R-PIPE-6** Late cards stand out: a Raspberry-tinted card background (`--raspberry-tint`), the close date in `--raspberry-text` and a « En retard » badge.
 - **R-PIPE-7** Dragging works with the mouse, with a long press on a touch screen, and with the keyboard: Space lifts and drops, the arrows move, Escape cancels, Enter opens the deal. Instructions and announcements for screen readers are in French.
 
 ### 2.7 Activities and follow-ups
@@ -147,6 +147,15 @@ Organizations, contacts and deals each have a table with:
 - **R-QA-3** Every action shows feedback, with a short message after a save or a delete (« Affaire enregistrée »).
 - **R-QA-4** The app works from 360 px wide (phone) up, as described in « Smaller screens » in section 5.
 - **R-QA-5** Before a change is called done, someone uses what it touches in a real browser and checks each screen by eye.
+
+### 2.11 Light and dark mode
+
+- **R-MODE-1** Every page has a button that switches the whole app between light and dark mode at once, without a reload. It is there too while a page loads, when loading fails and on « Page introuvable ».
+- **R-MODE-2** The app opens in light mode until the user chooses otherwise. It ignores the device's own setting.
+- **R-MODE-3** The choice is kept in the browser (`localStorage`), so it survives a refresh and a restart, and `npm run seed` leaves it alone. If it can't be read, the app opens in light mode; if it can't be saved, the button still works until the page is reloaded.
+- **R-MODE-4** The saved mode is applied before the first paint: a page opened in dark mode never flashes white.
+- **R-MODE-5** The mode covers everything on the screen: pages, tables, forms, menus, dialogs, messages, charts and their tooltips, and the browser's own scrollbars and controls.
+- **R-MODE-6** The button names the mode it switches to: « Mode sombre » with a moon in light mode, « Mode clair » with a sun in dark mode. Where only the icon shows, that name is its tooltip and its label for screen readers. It works with the keyboard.
 
 ## 3. Data model
 
@@ -287,7 +296,7 @@ React + TypeScript + Vite in `frontend/`. Vite proxies `/api` to the backend.
 - `src/lib/`: `api.ts` (typed client), `format.ts`, `parse.ts` (dates and amounts typed in forms), `search.ts`, `board.ts` (optimistic move)
 - `src/components/`: what several sections share, such as the data table, side sheet, delete dialog and timeline
 - `src/features/`: one folder per section, plus `activities`
-- `src/styles/`: `tokens.css` (section 6) and `base.css`
+- `src/styles/`: `tokens.css` (section 6) and `base.css`. `tokens.css` is the only file that holds color values, for both modes; every other file, charts included, uses its tokens
 
 `format.ts` holds every formatter and every French label for stages, statuses and activity types. Nothing else formats values.
 
@@ -304,7 +313,7 @@ React + TypeScript + Vite in `frontend/`. Vite proxies `/api` to the backend.
 
 ### Layout
 
-A fixed sidebar on the left (240 px) on the page background: the Accountable wordmark, then the five sections with icons, the current one highlighted with a Sea Green pill. The main area has a page title, the main action on the right (« Nouvelle affaire »), then the content in white panels.
+A fixed sidebar on the left (240 px) on the page background: the Accountable wordmark, then the five sections with icons, the current one highlighted with a Sea Green pill. The light and dark mode button (R-MODE-1) is at the bottom of the sidebar, with an icon and a label. The main area has a page title, the main action on the right (« Nouvelle affaire »), then the content in panels.
 
 Forms open in a side sheet from the right (480 px), so the table or board stays visible. A click outside the sheet doesn't close it, so nothing typed is lost by accident. Delete confirmations are centred dialogs.
 
@@ -342,17 +351,17 @@ One grid of three equal columns, 16 px gaps. Every panel spans whole columns, so
 
 - Six columns of equal width (at least 178 px), 12 px apart, filling the height of the window. They all fit on a 1 440 px screen; on a narrower one the board scrolls sideways under the fixed page header. Each column scrolls on its own; room for its scrollbar is always reserved, so cards have the same width in every column.
 - Column header: a solid block in the stage color with the stage name, the « + » button, total value, expected revenue and deal count. All six headers have the same height.
-- Cards: `#F0F4F5` on the white column, all the same height (146 px). From top to bottom: name (two lines at most), organization (one line), value and probability, a thin probability bar in the stage color, close date and late badge.
+- Cards: the page background color (`--bg`) on the panel-colored column, all the same height (146 px). From top to bottom: name (two lines at most), organization (one line), value and probability, a thin probability bar in the stage color, close date and late badge.
 - Board totals sit in the page header, to the left of « Nouvelle affaire ».
 
 ### Smaller screens
 
 | Width | What changes |
 |---|---|
-| 1 279 px and below | The sidebar becomes a strip of icons (88 px) |
+| 1 279 px and below | The sidebar becomes a strip of icons (88 px), and the mode button shows its icon alone |
 | 1 139 px and below | Tables become cards, with buttons to sort; the dashboard's follow-ups take the full width and their natural height |
 | 1 023 px and below | Record pages have one column |
-| 767 px and below | The menu is a tab bar at the bottom, the dashboard has one column, and the board shows one stage column and the edge of the next |
+| 767 px and below | The menu is a tab bar at the bottom, the mode button is an icon in the page header, the dashboard has one column, and the board shows one stage column and the edge of the next |
 
 On a touch screen, buttons are larger.
 
@@ -361,10 +370,11 @@ On a touch screen, buttons are larger.
 - TanStack Query holds server data, keyed by resource. After any change, every query is refreshed: the data is small, and nothing can be forgotten. The one exception is the pipeline, which isn't reloaded during a drag or while moves are being sent.
 - On the board, moves are sent one at a time, in order. If one is refused, it is undone and the later ones are kept.
 - Table search, sort and status filter are kept in the URL (`q`, `tri`, `statut`), so a refresh keeps them.
+- The mode is a `data-theme` attribute on the `<html>` element, set from `localStorage` before the app starts. The tokens change with it, so components don't need to know the mode.
 
 ## 6. Visual design (brand)
 
-The brand guidelines, in `.claude/skills/brand/`, take priority over general design guidance. Light mode only. The dashboard and pipeline layouts come from the mockup `docs/mockups/mockup-3-journee.html`; it and the two mockups not chosen are kept for reference only.
+The brand guidelines, in `.claude/skills/brand/`, take priority over general design guidance. The dashboard and pipeline layouts come from the mockup `docs/mockups/mockup-3-journee.html`; it and the two mockups not chosen show light mode and are kept for reference only. Fonts, sizes, spacing and layout are the same in both modes: only colors and shadows change.
 
 ### Type
 
@@ -374,36 +384,56 @@ The brand guidelines, in `.claude/skills/brand/`, take priority over general des
 
 ### Colors (CSS variables)
 
+**Colors that change with the mode**
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `--bg` | `#F0F4F5` | `#04232E` | page background, pipeline cards, form fields |
+| `--panel` | `#FFFFFF` | `#000000` | panels, cards, sheets, dialogs |
+| `--raised` | `#FFFFFF` | `#062F3D` | menus that open over a panel |
+| `--ink` | `#073B4C` Midnight | `#CDD8DB` Sea Mist | text |
+| `--ink-muted` | Midnight at 72 % | Sea Mist at 72 % | secondary text |
+| `--ink-faint` | Midnight at 13 % | Sea Mist at 20 % | track of the probability bar |
+| `--tint` | Midnight at 6 % | Sea Mist at 10 % | hover, neutral badges |
+| `--sea-green-text` | `#048563` | `#3FE0B5` | Sea Green as text, the revenue line |
+| `--marigold-text` | `#A36A00` | `#FFD07A` | Marigold as text |
+| `--cerulean-text` | `#0D6F90` | `#5FBEDD` | Cerulean as text: links |
+| `--raspberry-text` | `#C4244C` | `#FF8FA8` | Raspberry as text: late dates, overdue counts, form errors |
+| `--raspberry-tint` | `#FDE8ED` | `#3A1320` | background of late cards, overdue counts and form errors |
+| `--raspberry-tint-hover` | `#FBDDE4` | `#4A1829` | the same on hover |
+
+The other faint shades (quiet buttons, field outlines, checkboxes, scrollbars, chart grid lines, overlays and shadows) are tokens too: Midnight at a low opacity in light mode and Sea Mist at a low opacity in dark mode, except that overlays and shadows are described in Surfaces below.
+
+**Colors that stay the same in both modes**
+
 | Token | Value | Use |
 |---|---|---|
-| `--bg` | `#F0F4F5` | page background |
-| `--panel` | `#FFFFFF` | panels, cards, sheets |
-| `--ink` | `#073B4C` Midnight | text |
-| `--ink-muted` | Midnight at 72 % | secondary text |
-| `--ink-faint` | Midnight at 13 % | track of the probability bar |
-| `--tint` | Midnight at 6 % | hover, neutral badges |
-| `--sea-green` | `#06D6A0` | primary buttons (Midnight text), Gagné, active nav |
+| `--sea-green` | `#06D6A0` | primary buttons, Gagné, active nav |
 | `--sea-green-hover` | `#05C593` | primary buttons on hover |
-| `--sea-green-text` | `#048563` | Sea Green as text on white, the revenue line, Négociation |
 | `--marigold` | `#FFC145` | second series, Qualifié |
-| `--marigold-text` | `#A36A00` | Marigold as text on white |
 | `--coral` | `#F78C6B` | third series, Proposition |
-| `--cerulean` | `#118AB2` | information, fourth series (white text), Nouveau, Prospect |
-| `--cerulean-text` | `#0D6F90` | Cerulean as text on white: links |
-| `--raspberry` | `#EF476F` | late badge, delete button (white text) |
-| `--raspberry-text` | `#C4244C` | Raspberry as text on white or on the light tint: late dates, overdue counts |
-| `--raspberry-tint` | `#FDE8ED` | background of late cards and overdue counts |
+| `--cerulean` | `#118AB2` | information, fourth series, Nouveau, Prospect, focus ring |
+| `--negotiation` | `#048563` | Négociation |
+| `--raspberry` | `#EF476F` | late badge, delete button |
+| `--raspberry-hover` | `#DC3A61` | delete button on hover |
 | `--lost` | `#9CB1B7` | Perdu |
+| `--message` | `#073B4C` Midnight | messages and chart tooltips |
+| `--message-error` | `#C4244C` | error messages |
+| `--on-bright` | `#073B4C` Midnight | text and icons on Sea Green, Marigold, Coral and `--lost` |
+| `--on-deep` | `#FFFFFF` | text and icons on Cerulean, `--negotiation`, Raspberry and messages |
 
-Sea Green, Marigold, Cerulean and Raspberry are never used for small text on white; the darker `-text` tokens are. Small text meets WCAG AA contrast: `--ink-muted` and `--sea-green-text` are as dark as they are for that reason.
+Large blocks of color, such as the key figure tiles and the pipeline column headers, therefore look the same in both modes, text included.
 
-**Stage colors** (board column headers, stage badges, funnel, charts): Nouveau Cerulean, Qualifié Marigold, Proposition Coral, Négociation dark Sea Green (`--sea-green-text`), Gagné Sea Green, Perdu `--lost`. **Status badges:** Prospect Cerulean, Qualifié Marigold, Client Sea Green.
+Sea Green, Marigold, Cerulean and Raspberry are never used for small text on the page, a panel or a tint; the `-text` tokens are, darker in light mode and lighter in dark mode. Small text on those surfaces meets WCAG AA contrast (4.5:1) in both modes: `--ink-muted` and `--sea-green-text` are as dark as they are in light mode for that reason. In light mode, `--sea-green-text` and `--marigold-text` reach it on white only, so small text in those two stays on plain panels.
+
+**Stage colors** (board column headers, stage badges, funnel, charts): Nouveau Cerulean, Qualifié Marigold, Proposition Coral, Négociation dark Sea Green (`--negotiation`), Gagné Sea Green, Perdu `--lost`. **Status badges:** Prospect Cerulean, Qualifié Marigold, Client Sea Green.
 
 ### Surfaces
 
-- Panels: white, 12 px corner radius, 20 px padding, 16 px apart, no outline, a soft shadow (`0 1px 2px rgba(7,59,76,.06), 0 4px 12px rgba(7,59,76,.04)`).
+- Panels: white in light mode and black in dark mode, 12 px corner radius, 20 px padding, 16 px apart, no outline, a soft shadow (`0 1px 2px rgba(7,59,76,.06), 0 4px 12px rgba(7,59,76,.04)`) in light mode.
+- In dark mode a shadow hardly shows, so surfaces are told apart by color: black panels on the `#04232E` page, and `--raised` for menus over a panel. The overlay behind a sheet or a dialog is Midnight at 60 % (in light mode, 18 % behind a sheet and 42 % behind a dialog), so the black sheet or dialog stands out from it, even over black panels.
 - No border on one edge of a panel, no single line across the top of the page, and gradients only where a chart area fill needs one (the line chart's fill, very light).
-- Tables sit in a white panel; rows are separated by spacing and a hover tint, not lines.
+- Tables sit in a panel; rows are separated by spacing and a hover tint, not lines.
 
 ### Tone
 
@@ -425,8 +455,8 @@ The seed is deterministic for a given date, so tests can rely on it.
 `npm test` runs the three suites, one after the other, and fails if any fails. The tests use their own databases and refuse to run on `data/accountable.db`.
 
 - **Backend (pytest, `backend/tests/`):** every rule and endpoint above, including the delete rules and their counts, moves and renumbering, dates at the edges of months and years, validation and other errors, and the sample data. A new database per test and a fixed date.
-- **Frontend (Vitest, beside the code in `frontend/src/`):** formatters and labels, parsing, search, the optimistic move and its totals, the data table, and the deal form's probability and contact rules.
-- **End to end (Playwright with the installed Google Chrome, `e2e/`):** starts the backend and the frontend on test ports, then follows a salesperson through every section: tables, forms, deletes and their confirmation text, the pipeline by mouse, touch and keyboard, timelines, follow-ups, dashboard figures, layout at desktop and smaller widths, and data kept after a restart. Every test that opens a page also fails on an unexpected error or warning in the browser console.
+- **Frontend (Vitest, beside the code in `frontend/src/`):** formatters and labels, parsing, search, the optimistic move and its totals, the data table, the deal form's probability and contact rules, and the mode button and its saved choice.
+- **End to end (Playwright with the installed Google Chrome, `e2e/`):** starts the backend and the frontend on test ports, then follows a salesperson through every section: tables, forms, deletes and their confirmation text, the pipeline by mouse, touch and keyboard, timelines, follow-ups, dashboard figures, layout at desktop and smaller widths, the mode button and its choice kept after a reload, and data kept after a restart. Every test that opens a page also fails on an unexpected error or warning in the browser console.
 
 Tests compare amounts after normalising the no-break spaces that `Intl` puts in French numbers.
 
