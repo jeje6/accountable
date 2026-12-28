@@ -361,7 +361,7 @@ One grid of three equal columns, 16 px gaps. Every panel spans whole columns, so
 | 1 279 px and below | The sidebar becomes a strip of icons (88 px), and the mode button shows its icon alone |
 | 1 139 px and below | Tables become cards, with buttons to sort; the dashboard's follow-ups take the full width and their natural height |
 | 1 023 px and below | Record pages have one column |
-| 767 px and below | The menu is a tab bar at the bottom, the mode button is an icon in the page header, the dashboard has one column, and the board shows one stage column and the edge of the next |
+| 767 px and below | The menu is a tab bar at the bottom, the mode button is an icon at the right of the « Accountable » line at the top, the dashboard has one column, and the board shows one stage column and the edge of the next |
 
 On a touch screen, buttons are larger.
 

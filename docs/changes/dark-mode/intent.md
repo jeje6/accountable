@@ -9,7 +9,7 @@ Accountable only has a light mode, and some people prefer a dark screen.
 A dark mode with a toggle on every page, across every section.
 
 - **On wider screens (768 px and up):** the toggle is at the bottom of the sidebar, with an icon and a label, or the icon alone when the sidebar shrinks to 88 px.
-- **Below 768 px:** the toggle is an icon in the page header, since the menu is a tab bar there.
+- **Below 768 px:** the toggle is an icon at the right of the « Accountable » line at the top of the screen, since the menu is a tab bar there.
 
 ## Constraints
 
