@@ -1,0 +1,64 @@
+# À chaque push : les secrets d'abord, puis toutes les vérifications de npm run check.
+name: CI
+
+on:
+  push:
+    branches: ['**']
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # Tout l'historique : un secret retiré depuis reste une fuite.
+          persist-credentials: false
+
+      - name: Install gitleaks
+        env:
+          VERSION: 8.30.1
+          SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+        run: |
+          archive="$RUNNER_TEMP/gitleaks.tar.gz"
+          curl -fsSL --retry 3 -o "$archive" "https://github.com/gitleaks/gitleaks/releases/download/v${VERSION}/gitleaks_${VERSION}_linux_x64.tar.gz"
+          echo "$SHA256  $archive" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/gitleaks"
+          tar -xzf "$archive" -C "$RUNNER_TEMP/gitleaks" gitleaks
+          echo "$RUNNER_TEMP/gitleaks" >> "$GITHUB_PATH"
+
+      - name: Look for secrets in the git history
+        run: gitleaks detect --redact --no-banner
+
+      - name: Look for secrets in the files
+        run: gitleaks detect --no-git --redact --no-banner --config gitleaks-files.toml
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      # Pas de tag majeur (v10) pour cette action : il faut la version complète.
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: latest
+
+      - name: Install dependencies
+        run: |
+          npm ci
+          uv sync --locked
+
+      # Les tests de bout en bout utilisent le Google Chrome déjà installé sur la machine.
+      - run: npm run check
+
+      - name: Upload the Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: playwright-report/
+          if-no-files-found: ignore # Rien à envoyer si l'échec arrive avant ces tests.
+          retention-days: 7

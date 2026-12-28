@@ -8,7 +8,8 @@ export default defineConfig({
   fullyParallel: false,
   // Un « .only » oublié ferait sauter les autres tests : c'est un échec.
   forbidOnly: true,
-  reporter: 'list',
+  // En CI, aussi un rapport HTML, envoyé par ci.yml en cas d'échec.
+  reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   timeout: 30_000,
   expect: { timeout: 5_000 },
   use: {

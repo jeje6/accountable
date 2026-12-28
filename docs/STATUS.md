@@ -30,6 +30,7 @@ The end-to-end tests need Google Chrome: `npx playwright install chrome` (asks f
 | Types | tsc, ty | `frontend/tsconfig.json`, `pyproject.toml` |
 | Secrets, in the files and in the git history | gitleaks | `gitleaks-files.toml` |
 
+- On GitHub, `.github/workflows/ci.yml` looks for secrets, then runs `npm run check`, on every push to any branch. If the end-to-end tests fail, the run's page has the Playwright report to download.
 - gitleaks is the only tool that npm and uv don't install: `sudo apt install gitleaks`, `brew install gitleaks` or `winget install gitleaks`.
 - gitleaks allows `.env` on the disk, where git ignores it, but reports it if it's ever committed.
 - One exception to the recommended rules: `eslint.config.js` allows `role="cell"` on `<td>`, which the tables need on small screens.
