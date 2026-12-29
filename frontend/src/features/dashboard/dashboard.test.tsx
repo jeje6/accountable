@@ -27,8 +27,10 @@ test('les tuiles, les alertes et les graphiques montrent les chiffres du serveur
   expect(items('Affaires gagnées par mois').at(-1)).toContain('1 affaire gagnée')
   expect(items('Valeur ouverte par étape')[1]).toBe('Qualifié : 2 000,00 $US')
   // Les graphiques sont vraiment dessinés, avec la valeur du dernier mois.
-  expect(plain(document.querySelector('.chart-value'))).toBe('5 000 $US')
-  expect(document.querySelectorAll('.stage-bar rect[fill="var(--stage)"]')).toHaveLength(4)
+  await waitFor(() => {
+    expect(plain(document.querySelector('.chart-value'))).toBe('5 000 $US')
+    expect(document.querySelectorAll('.stage-bar rect[fill="var(--stage)"]')).toHaveLength(4)
+  })
 })
 
 test('des données vides s’affichent sans erreur', async () => {

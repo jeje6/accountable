@@ -293,7 +293,7 @@ React + TypeScript + Vite in `frontend/`. Vite proxies `/api` to the backend.
 
 ### Code layout
 
-- `src/lib/`: `api.ts` (typed client), `format.ts`, `parse.ts` (dates and amounts typed in forms), `search.ts`, `board.ts` (optimistic move)
+- `src/lib/`: `api.ts` (typed client), `format.ts`, `parse.ts` (dates and amounts typed in forms), `search.ts`, `board.ts` (optimistic move), `theme.ts` (light or dark mode and the saved choice)
 - `src/components/`: what several sections share, such as the data table, side sheet, delete dialog and timeline
 - `src/features/`: one folder per section, plus `activities`
 - `src/styles/`: `tokens.css` (section 6) and `base.css`. `tokens.css` is the only file that holds color values, for both modes; every other file, charts included, uses its tokens

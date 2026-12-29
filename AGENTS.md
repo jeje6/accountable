@@ -27,3 +27,7 @@ A change updates `docs/spec.md` on its own branch, so that the spec still descri
 - `npm run seed`: erase the user's data and put the sample data back. Never run it without asking
 
 Update `docs/STATUS.md` when you finish a piece of work
+
+## Tests
+
+A test waits for what it's about to read or click: a chart is drawn after the text around it, and a card slides after a drop. Use `findBy…`, `waitFor` or `expect.poll`, or wait until the element is still, never a fixed delay. A test that passes alone can still fail on a busy computer or in CI.

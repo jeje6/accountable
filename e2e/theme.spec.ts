@@ -78,6 +78,8 @@ test('stockage bloqué : mode clair, et le bouton marche', async ({ page }) => {
 
 for (const [width, height] of [[1440, 900], [1024, 768], [768, 1024], [360, 740]]) {
   test(`${width} px : le bouton est visible sur chaque page`, async ({ page }) => {
+    // Neuf pages à charger : 30 s ne suffisent pas toujours sur une machine occupée.
+    test.setTimeout(60_000)
     await page.setViewportSize({ width, height })
     await savedDark(page)
     for (const path of PAGES) {
@@ -160,6 +162,7 @@ async function expectReadable(page: Page, zone: string, minimum: number, message
 
 for (const [width, height] of [[1440, 900], [360, 740]]) {
   test(`${width} px, mode sombre : tout le texte des pages se lit`, async ({ page }) => {
+    test.setTimeout(60_000) // Neuf pages, là aussi.
     await page.setViewportSize({ width, height })
     await savedDark(page)
     for (const path of PAGES) {
